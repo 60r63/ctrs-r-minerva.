@@ -209,7 +209,7 @@
             </tbody>
           </table>
           <div class="nota-guia">
-            <b>Cómo leer el total (0–33):</b> un total de <b>22</b> equivale a un promedio de 2 por ítem, es decir, a «competente» en promedio. <b>Por debajo de 22</b>, el terapeuta todavía no alcanza el nivel de competencia internacional esperado. <b>33</b> significa todos los ítems en 3.
+            <b>Cómo leer el total (0–33):</b> un total de <b>22</b> equivale a un promedio de 2 por ítem, es decir, a «competente» en promedio. <b>Por debajo de 22</b>, el terapeuta todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute. <b>33</b> significa todos los ítems en 3.
           </div>
           <p class="nota-guia">En los ítems <b>3 (Comprensión)</b> y <b>8 (Foco en cogniciones y conductas clave)</b> no hay preguntas de Sí/No: se elige directamente el nivel 0, 1 o 2 según su descripción, y el 3 se alcanza con las casillas «MÁS…».</p>
           <details class="sub-guia">
@@ -680,7 +680,7 @@ function resumen(){
     if (total>=APROBACION && (!state.config.sinCeros || ceros.length===0)) resultado="Aprobado";
     else {
       resultado="No aprobado";
-      if (total<APROBACION) motivos.push("El total ("+total+") es menor que "+APROBACION+" puntos: todavía no alcanza el nivel de competencia internacional esperado.");
+      if (total<APROBACION) motivos.push("El total ("+total+") es menor que "+APROBACION+" puntos: todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute.");
       if (state.config.sinCeros && ceros.length) motivos.push("Hay ítems con puntaje 0 y la opción «Exigir que ningún ítem tenga 0» está activa: "+ceros.map(c=>c.id+". "+c.titulo).join("; ")+".");
     }
   }
