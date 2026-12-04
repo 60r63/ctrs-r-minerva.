@@ -11,7 +11,7 @@ Mini app web para calificar sesiones de terapia con la **Escala de Calificación
 
 - Datos de identificación y los 11 ítems con criterios Sí/No, niveles y casillas «MÁS…» para el 3.
 - Puntaje sugerido automático (0–3), ajuste manual con justificación obligatoria.
-- Total en vivo (0–33), aprobación con 22 o más y opción «ningún ítem en 0».
+- Total en vivo (0–33) y aprobación con 22 o más, según el estándar del Beck Institute.
 - Gráfica por ítem y prioridades de mejora.
 - Guía plegable para el evaluador: significado de cada puntaje, estándares internacionales, origen de la escala y buenas prácticas.
 - Reporte para imprimir o guardar como PDF con membrete, exportación JSON y CSV, y borrador automático en el navegador.
