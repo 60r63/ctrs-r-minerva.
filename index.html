@@ -148,7 +148,7 @@
   #reporte .bloque-final{break-inside:avoid;page-break-inside:avoid}
   #reporte .multilinea{white-space:pre-wrap}
   #reporte th{background:#e8edf6;color:var(--azul)}
-  #reporte .ident-table td{width:25%}
+  #reporte .ident-table td{width:33.3%}
   #reporte .punt{text-align:center;font-weight:bold;font-size:12pt;width:46px}
   #reporte ul{margin:0;padding-left:0;list-style:none}
   #reporte li{margin:0 0 1px}
@@ -274,7 +274,6 @@
       <div class="grid-ident">
         <div class="campo"><label for="f-terapeuta">Terapeuta</label><input id="f-terapeuta" data-ident="terapeuta" type="text"></div>
         <div class="campo"><label for="f-evaluador">Evaluador</label><input id="f-evaluador" data-ident="evaluador" type="text"></div>
-        <div class="campo"><label for="f-cliente">Cliente (ID, no nombre)</label><input id="f-cliente" data-ident="cliente" type="text"></div>
         <div class="campo"><label for="f-sesion">Sesión #</label><input id="f-sesion" data-ident="sesion" type="text"></div>
         <div class="campo"><label for="f-fecha">Fecha de evaluación</label><input id="f-fecha" data-ident="fecha" type="date"></div>
         <div class="campo"><label for="f-duracion">Duración de la sesión (minutos)</label><input id="f-duracion" data-ident="duracion" type="number" min="0" max="300" step="1"></div>
@@ -484,7 +483,7 @@ function estadoInicial(){
   });
   return {
     version:1,
-    ident:{terapeuta:"",evaluador:"",cliente:"",sesion:"",fecha:hoyISO(),duracion:"",formato:""},
+    ident:{terapeuta:"",evaluador:"",sesion:"",fecha:hoyISO(),duracion:"",formato:""},
     items,
     config:{sinCeros:true},
     finales:{fortalezas:"",metas:"",firma:""}
@@ -753,7 +752,7 @@ function cargarBorrador(){
 }
 function aplicarEstado(data){
   const nuevo = estadoInicial();
-  nuevo.ident = Object.assign(nuevo.ident, data.ident||{});
+  Object.keys(nuevo.ident).forEach(k=>{ if (data.ident && data.ident[k]!=null) nuevo.ident[k] = String(data.ident[k]); });
   nuevo.config = Object.assign(nuevo.config, data.config||{});
   nuevo.finales = Object.assign(nuevo.finales, data.finales||{});
   ITEMS.forEach(it=>{
@@ -829,8 +828,8 @@ function construirReporte(){
     <h2 style="text-align:center;border:none">Escala de Calificación de la Terapia Cognitiva – Revisada (CTRS-R)</h2>
     <h2>Datos de identificación</h2>
     <table class="ident-table">
-      <tr><td><b>Terapeuta:</b> ${esc(d.terapeuta)}</td><td><b>Evaluador:</b> ${esc(d.evaluador)}</td><td><b>Cliente (ID):</b> ${esc(d.cliente)}</td><td><b>Sesión #:</b> ${esc(d.sesion)}</td></tr>
-      <tr><td><b>Fecha:</b> ${esc(d.fecha)}</td><td><b>Duración:</b> ${esc(d.duracion)} min</td><td colspan="2"><b>Formato:</b> ${esc(d.formato)}</td></tr>
+      <tr><td><b>Terapeuta:</b> ${esc(d.terapeuta)}</td><td><b>Evaluador:</b> ${esc(d.evaluador)}</td><td><b>Sesión #:</b> ${esc(d.sesion)}</td></tr>
+      <tr><td><b>Fecha:</b> ${esc(d.fecha)}</td><td><b>Duración:</b> ${esc(d.duracion)} min</td><td><b>Formato:</b> ${esc(d.formato)}</td></tr>
     </table>
     <h2>Calificación por ítem</h2>
     <table>
@@ -877,9 +876,9 @@ function exportCSV(){
   if (!v.ok){ irAItem(v.id, "Para exportar el CSV completa primero la evaluación.\n\n"+v.msg); return; }
   const r = resumen(), d = state.ident;
   const q = s => '"'+String(s==null?"":s).replace(/"/g,'""')+'"';
-  const headers = ["Terapeuta","Evaluador","Cliente (ID)","Sesión","Fecha","Duración (min)","Formato"]
+  const headers = ["Terapeuta","Evaluador","Sesión","Fecha","Duración (min)","Formato"]
     .concat(ITEMS.map(it=>"Ítem "+it.id+" "+it.titulo)).concat(["Total","Resultado"]);
-  const fila = [d.terapeuta,d.evaluador,d.cliente,d.sesion,d.fecha,d.duracion,d.formato]
+  const fila = [d.terapeuta,d.evaluador,d.sesion,d.fecha,d.duracion,d.formato]
     .concat(ITEMS.map(it=>r.puntajes[it.id])).concat([r.total,r.resultado]);
   descargar(nombreBase()+".csv", "﻿"+headers.map(q).join(",")+"\r\n"+fila.map(q).join(",")+"\r\n", "text/csv;charset=utf-8");
 }
