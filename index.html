@@ -217,7 +217,7 @@
             </tbody>
           </table>
           <div class="nota-guia">
-            <b>Cómo leer el total (0–33):</b> la rúbrica indica que se necesita un promedio de <b>2 por ítem</b> para llegar al puntaje aprobatorio de <b>22</b>. <b>Por debajo de 22</b>, el terapeuta todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute. <b>33</b> significa todos los ítems en 3.
+            <b>Cómo leer el total (0–33):</b> la rúbrica indica que se necesita un promedio de <b>2 por ítem</b> para llegar a <b>22</b>, el puntaje que marca el estándar. <b>Por debajo de 22</b>, el terapeuta todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute. <b>33</b> significa todos los ítems en 3.
           </div>
           <p class="nota-guia">En los ítems <b>3 (Comprensión)</b> y <b>8 (Foco en cogniciones y conductas clave)</b> hay una sola pregunta de criterio. El puntaje no se calcula contando respuestas: se elige el nivel 0, 1 o 2 según su descripción, y el 3 se alcanza con las casillas «MÁS…».</p>
           <p class="nota-guia">En los ítems <b>7 (Descubrimiento guiado)</b> y <b>10 (Aplicación de la técnica)</b> la rúbrica tiene una regla especial para el 0: si no hubo ningún intento de cambio cognitivo (ítem 7), o si la técnica no fue reconocible (ítem 10), el puntaje es 0. La app la aplica sola.</p>
@@ -303,7 +303,7 @@
           <div style="margin-top:10px"><span class="resultado-txt pendiente" id="resTexto">Pendiente</span></div>
           <div class="motivos" id="resMotivos"></div>
           <div class="config-row">
-            <div style="font-size:12px;color:var(--gris)">Criterio de aprobación: total ≥ 22 puntos (estándar del Beck Institute).</div>
+            <div style="font-size:12px;color:var(--gris)">Estándar internacional (Beck Institute): total ≥ 22 puntos.</div>
           </div>
           <div class="aviso" id="aviso6" hidden></div>
         </div>
@@ -485,6 +485,8 @@ const ITEMS = [
 function textosRubrica(it){ return it.tipo==="niveles" ? it.niveles.concat([it.nivel3]) : it.rubrica; }
 const LS_KEY = "ctrsr_borrador_v1";
 const APROBACION = 22;
+const RES_CUMPLE = "Cumple estándar internacional";
+const RES_NO_CUMPLE = "No cumple estándar internacional";
 
 /* ================= Estado ================= */
 function estadoInicial(){
@@ -697,9 +699,9 @@ function resumen(){
   const completo = calificados===ITEMS.length;
   let resultado="Pendiente", motivos=[];
   if (completo){
-    if (total>=APROBACION) resultado="Aprobado";
+    if (total>=APROBACION) resultado=RES_CUMPLE;
     else {
-      resultado="No aprobado";
+      resultado=RES_NO_CUMPLE;
       motivos.push("El total ("+total+") es menor que "+APROBACION+" puntos: todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute.");
     }
   }
@@ -716,14 +718,14 @@ function actualizarResultados(){
   document.getElementById("liveCount").textContent = r.calificados+"/11 ítems";
   document.getElementById("miniFill").style.width = (r.calificados/11*100)+"%";
   const lb = document.getElementById("liveResult");
-  lb.textContent = r.resultado; lb.className = "badge "+(r.resultado==="Aprobado"?"aprobado":r.resultado==="No aprobado"?"noaprobado":"");
+  lb.textContent = r.resultado; lb.className = "badge "+(r.resultado===RES_CUMPLE?"aprobado":r.resultado===RES_NO_CUMPLE?"noaprobado":"");
 
   document.getElementById("resTotal").textContent = r.calificados? r.total : "—";
   document.getElementById("resProg").style.width = (r.calificados/11*100)+"%";
   document.getElementById("resFaltan").textContent = r.completo ? "Los 11 ítems están calificados." : "Faltan "+(11-r.calificados)+" ítems por calificar.";
   const rt = document.getElementById("resTexto");
   rt.textContent = r.resultado;
-  rt.className = "resultado-txt "+(r.resultado==="Aprobado"?"aprobado":r.resultado==="No aprobado"?"noaprobado":"pendiente");
+  rt.className = "resultado-txt "+(r.resultado===RES_CUMPLE?"aprobado":r.resultado===RES_NO_CUMPLE?"noaprobado":"pendiente");
   document.getElementById("resMotivos").innerHTML = r.motivos.map(m=>"• "+esc(m)).join("<br>");
 
   // Gráfica SVG de barras horizontales
@@ -857,8 +859,8 @@ function construirReporte(){
     <h2>Resultado</h2>
     <div class="tot-box">
       <div>Total: <span class="n">${r.total}</span> / 33</div>
-      <div class="${r.resultado==="Aprobado"?"res-ap":"res-no"}">${r.resultado}</div>
-      <div style="font-size:9pt;color:#555">Criterio: ≥ ${APROBACION} puntos (estándar del Beck Institute).</div>
+      <div class="${r.resultado===RES_CUMPLE?"res-ap":"res-no"}">${r.resultado}</div>
+      <div style="font-size:9pt;color:#555">Estándar internacional (Beck Institute): total ≥ ${APROBACION} puntos.</div>
     </div>
     ${r.motivos.length?'<p style="color:#b3261e">'+r.motivos.map(esc).join("<br>")+"</p>":""}
     ${aviso6}
@@ -888,7 +890,14 @@ function nombreBase(){
   const d=state.ident;
   return "CTRS-R_"+(d.terapeuta||"terapeuta").replace(/\s+/g,"-")+"_sesion-"+(d.sesion||"X")+"_"+(d.fecha||hoyISO());
 }
-function exportJSON(){ descargar(nombreBase()+".json", JSON.stringify(state,null,2), "application/json"); }
+function exportJSON(){
+  const r = resumen();
+  const datos = Object.assign({}, state, {
+    total: r.completo ? r.total : null,
+    resultado: r.completo ? r.resultado : null
+  });
+  descargar(nombreBase()+".json", JSON.stringify(datos,null,2), "application/json");
+}
 function exportCSV(){
   const v = validar();
   if (!v.ok){ irAItem(v.id, "Para exportar el CSV completa primero la evaluación.\n\n"+v.msg); return; }
