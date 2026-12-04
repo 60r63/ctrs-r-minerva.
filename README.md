@@ -14,6 +14,7 @@ Mini app web para calificar sesiones de terapia con la **Escala de Calificación
 - Total en vivo (0–33) y resultado «Cumple estándar internacional» (22 o más) o «No cumple estándar internacional» (menos de 22), según el estándar del Beck Institute.
 - Gráfica por ítem y prioridades de mejora.
 - Guía plegable para el evaluador: significado de cada puntaje, estándares internacionales, origen de la escala y buenas prácticas.
+- Globos de ayuda (botón «?») en los criterios que más dudas generan (ítems 2, 3, 4, 7, 8, 9 y 10), con qué se evalúa y ejemplos de lo que sí y no cumple.
 - Reporte para imprimir o guardar como PDF con membrete, exportación JSON y CSV, y borrador automático en el navegador.
 
 ## Archivos

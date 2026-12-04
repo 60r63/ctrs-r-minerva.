@@ -52,6 +52,9 @@
   .globo{position:relative;margin-top:8px;background:#fff;border:1.5px solid var(--azul);border-radius:8px;padding:8px 12px;font-size:13.5px;box-shadow:0 3px 10px rgba(31,56,100,.15)}
   .globo::before{content:"";position:absolute;top:-7px;left:18px;width:12px;height:12px;background:#fff;border-left:1.5px solid var(--azul);border-top:1.5px solid var(--azul);transform:rotate(45deg)}
   .globo p{margin:0 0 5px}.globo p:last-child{margin-bottom:0}
+  .globo ul{margin:0 0 5px 18px;padding:0}
+  .extras .globo{font-weight:normal;color:var(--texto,#222)}
+  .pregunta-criterio .globo{font-size:13.5px}
   .tgl-group{display:flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;flex:0 0 auto}
   .tgl{border:none;background:#fff;padding:6px 16px;cursor:pointer;font:inherit;color:var(--gris)}
   .tgl + .tgl{border-left:1px solid var(--borde)}
@@ -65,7 +68,8 @@
 
   .extras{margin-top:12px;border:1px solid var(--borde);border-radius:8px;padding:10px 12px;background:#f8fafd}
   .extras legend,.extras .extras-title{font-weight:bold;color:var(--azul);font-size:14px;margin-bottom:4px}
-  .extras.deshabilitado{opacity:.55}
+  .extras.deshabilitado .extras-title,.extras.deshabilitado input{opacity:.55}
+  .extras.deshabilitado label{color:#8a94a6}
   .extras label{display:block;padding:4px 0;cursor:pointer}
   .extras input{margin-right:8px}
   .extras-hint{font-size:12px;color:var(--gris);margin:2px 0 6px}
@@ -391,12 +395,19 @@ const ITEMS = [
     criterios:[
       {t:"¿Indagó la reacción del paciente a la sesión, al terapeuta o al proceso terapéutico?"},
       {t:"¿Se aseguró de que el paciente entendiera y estuviera de acuerdo con el plan de tratamiento?"},
-      {t:"¿Respondió adecuadamente a la retroalimentación que le dio el paciente?"}
+      {t:"¿Respondió adecuadamente a la retroalimentación que le dio el paciente?",
+       ayuda:'<p><b>¿Qué se evalúa?</b> Que el terapeuta tome en cuenta lo que el paciente le dice y ajuste lo que hace.</p>'+
+         '<p>✔ <b>Sí:</b> «Gracias por decírmelo. ¿Qué parte te hizo sentir presionado? Podemos hacerlo de otra forma.»</p>'+
+         '<p>✘ <b>No:</b> se pone a la defensiva, lo ignora o sigue igual.</p>'+
+         '<p>Si el paciente no da retroalimentación negativa, basta con que el terapeuta la reconozca y agradezca.</p>'}
     ],
     extras:[
       {t:"Pidió retroalimentación de manera fluida a lo largo de toda la sesión (agenda, transiciones, uso de técnicas y/o elaboración del Plan de Acción)."}
     ]},
   { id:3, titulo:"Comprensión", intro:"El terapeuta…", tipo:"niveles",
+    ayudaPregunta:'<p><b>¿Qué se evalúa?</b> Que el terapeuta muestre lo que entendió, reflejando o resumiendo con sus palabras.</p>'+
+         '<p>✔ <b>Sí:</b> «Entonces, cuando tu jefe no te contestó, pensaste que te iban a correr y te angustiaste mucho, ¿es así?»</p>'+
+         '<p>✘ <b>No:</b> solo asiente o dice «te entiendo», sin mostrar qué entendió.</p>',
     pregunta:"¿Demostró que en general escuchó y comprendió lo que el paciente expresó durante la sesión (por ejemplo, repitiendo o resumiendo lo que dijo)?",
     nivel3:"Escuchó y reflejó de manera consistente durante toda la sesión MÁS todas las conductas «MÁS…».",
     niveles:[
@@ -412,7 +423,10 @@ const ITEMS = [
   { id:4, titulo:"Efectividad interpersonal", intro:"A lo largo de la sesión, el terapeuta…", tipo:"conteo",
     rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o dos criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Demostró interés genuino por el paciente y le ayudó a avanzar hacia sus metas?"},
+      {t:"¿Demostró interés genuino por el paciente y le ayudó a avanzar hacia sus metas?",
+       ayuda:'<p><b>¿Qué se evalúa?</b> Que relacione lo que trabajan con las metas de la terapia del paciente y le ayude a dar pasos concretos, como el Plan de Acción.</p>'+
+         '<p>✔ <b>Sí:</b> «¿Cómo te ayudaría esto con tu meta de volver a trabajar?»</p>'+
+         '<p>✘ <b>No:</b> se muestra cálido, pero la sesión no lleva a ningún paso hacia sus metas.</p>'},
       {t:"¿Dio reforzamiento positivo a las acciones del paciente (p. ej., completar el Plan de Acción)?"},
       {t:"¿Mantuvo una conducta profesional y ética?"}
     ],
@@ -446,14 +460,24 @@ const ITEMS = [
     rubrica:["No hizo ningún intento por ayudar al paciente a lograr un cambio cognitivo.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Diseñó y condujo la sesión para ayudar al paciente a lograr un cambio cognitivo respecto a los temas acordados en la agenda?"},
-      {t:"A lo largo de la sesión, ¿evitó mostrar una postura preconcebida y evitó usar indicaciones, argumentos o presión para que el paciente “viera” las cosas como el terapeuta cree que debería verlas?"},
+      {t:"A lo largo de la sesión, ¿evitó mostrar una postura preconcebida y evitó usar indicaciones, argumentos o presión para que el paciente “viera” las cosas como el terapeuta cree que debería verlas?",
+       ayuda:'<p><b>¿Qué se evalúa?</b> Que el terapeuta no trate de convencer al paciente. Ojo con el reflejo de corrección.</p>'+
+         '<p>✔ <b>Sí:</b> «¿Qué otras formas habría de ver lo que pasó?»</p>'+
+         '<p>✘ <b>No:</b> «Pero no es cierto que nadie te quiera; tu familia te llama diario.»</p>'},
       {t:"¿Evaluó el cambio cognitivo después de una intervención?"}
     ],
     extras:[
       {t:"A lo largo de la sesión, usó con habilidad el proceso de descubrimiento para que el paciente llegara a sus propias conclusiones."},
-      {t:"Evaluó el impacto potencial del cambio cognitivo en las emociones y conductas del paciente."}
+      {t:"Evaluó el impacto potencial del cambio cognitivo en las emociones y conductas del paciente.",
+       ayuda:'<p><b>¿Qué se evalúa?</b> Que, después del cambio de pensamiento, el terapeuta explore con el paciente qué efecto tiene o podría tener ese cambio en lo que siente y en lo que hace. Puede ser en el momento o pensando a futuro.</p>'+
+         '<p>✔ <b>Sí, en el momento:</b> «Ahora que lo ves de esta forma, ¿cómo te sientes?»</p>'+
+         '<p>✔ <b>Sí, a futuro:</b> «La próxima vez que tu jefe no te conteste, si recuerdas esto, ¿cómo crees que te sentirías? ¿Qué harías diferente?»</p>'+
+         '<p>✘ <b>No:</b> llega a un pensamiento alternativo y pasa a otro tema sin explorar qué cambia en sus emociones o en su conducta.</p>'}
     ]},
   { id:8, titulo:"Foco en cogniciones y conductas clave", intro:"El terapeuta…", tipo:"niveles",
+    ayudaPregunta:'<p><b>¿Qué se evalúa?</b> Que se detenga en algo concreto (un pensamiento, una emoción, una conducta) del tema de la agenda. «Aspiraciones» se refiere a lo que el paciente quiere para su vida.</p>'+
+         '<p>✔ <b>Sí:</b> «Cuando no te llamó, ¿qué pasó por tu mente? ¿Qué significa eso para ti?»</p>'+
+         '<p>✘ <b>No:</b> platica del tema en general sin llegar a nada concreto.</p>',
     pregunta:"¿Se enfocó en elementos específicos (cogniciones, imágenes, sensaciones, emociones, conductas o significados) relacionados con las aspiraciones o dificultades de los temas acordados en la agenda?",
     nivel3:"Cumplió el nivel 2 MÁS la conducta «MÁS…».",
     niveles:[
@@ -468,10 +492,10 @@ const ITEMS = [
     rubrica:["No pareció tener ninguna estrategia que incorporara técnicas basadas en evidencia (TCC).", "Pareció tener una estrategia, pero no incluyó el uso de una técnica basada en evidencia (TCC) apropiada.", "Habló con el paciente de una estrategia general de cambio y usó al menos una técnica basada en evidencia (TCC) apropiada.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Habló con el paciente de técnicas basadas en evidencia (TCC) como parte de una estrategia general de cambio?",
-       ayuda:'<p><b>¿Qué cuenta?</b> Que el terapeuta le diga al paciente, en palabras sencillas, qué van a hacer con el tema y para qué. No necesita decir «técnica» ni «TCC».</p>'+
-             '<p>✔ <b>Sí (una frase así es suficiente):</b> «Ese pensamiento te pesa mucho. ¿Lo revisamos juntos para ver qué tan cierto es?»</p>'+
-             '<p>✘ <b>No:</b> aplica la técnica, aunque sea muy bien, sin que el paciente sepa qué están haciendo ni para qué.</p>'+
-             '<p>★ <b>Para el 3:</b> además explica el porqué, ofrece opciones y pide su acuerdo («¿Te late intentarlo?»).</p>'},
+       ayuda:'<p><b>¿Qué se evalúa?</b> Que el terapeuta comparta con el paciente el plan para trabajar el tema: qué van a hacer y para qué sirve. Puede hacerlo con palabras sencillas; no hace falta usar términos como «técnica» o «TCC».</p>'+
+         '<p>✔ <b>Sí:</b></p><ul><li>«Ese pensamiento te está afectando mucho. ¿Qué te parece si lo revisamos juntos, viendo qué lo apoya y qué no, para ver qué tan cierto es?»</li><li>«Me decías que desde que dejaste de salir te sientes más decaído. ¿Has notado si tu ánimo cambia los días que haces algo, aunque sea pequeño? ¿Qué te parece si lo ponemos a prueba esta semana con una actividad que tú elijas, y vemos qué pasa con tu ánimo?»</li></ul>'+
+         '<p>✘ <b>No:</b> usa una técnica, pero el paciente no sabe qué están haciendo ni para qué.</p>'+
+         '<p>★ <b>Para el 3:</b> además explica por qué esa técnica puede ayudar, ofrece otras opciones si aplica y obtiene el acuerdo del paciente.</p>'},
       {t:"¿Eligió y usó al menos una técnica basada en evidencia, identificable y apropiada para el tema acordado en la agenda que se trabajaba?"}
     ],
     extras:[
@@ -483,7 +507,8 @@ const ITEMS = [
     ceroSi:[0], notaRegla:"Regla de la rúbrica: si la técnica no se aplicó con habilidad suficiente para ser reconocible (primer criterio en No), el puntaje es 0.",
     rubrica:["El intento de aplicar una técnica de TCC no tuvo la habilidad suficiente para que la técnica fuera reconocible.", "Logró uno de los criterios, pero no el otro.", "Aplicó la técnica con habilidad suficiente para cumplir ambos criterios.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Aplicó una técnica de TCC con suficiente habilidad como para que fuera reconocible?"},
+      {t:"¿Aplicó una técnica de TCC con suficiente habilidad como para que fuera reconocible?",
+       ayuda:'<p><b>¿Qué se evalúa?</b> Que un observador pueda nombrar la técnica que se usó, aunque el terapeuta no la nombre en voz alta.</p>'},
       {t:"¿Aplicó la técnica de manera que probablemente facilitaría el cambio en un paciente motivado?"}
     ],
     extras:[
@@ -563,6 +588,10 @@ function duracionNum(){ const d=parseFloat(state.ident.duracion); return isNaN(d
 /* ================= Render inicial de ítems ================= */
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
+function globoHTML(html, id){
+  if (!html) return "";
+  return `<button type="button" class="ayuda-btn" data-globo="${id}" aria-expanded="false" aria-controls="${id}" title="Ver ayuda">?</button><div class="globo" id="${id}" role="note" hidden>${html}</div>`;
+}
 function renderItems(){
   const cont = document.getElementById("items");
   cont.innerHTML = ITEMS.map(it=>{
@@ -570,7 +599,7 @@ function renderItems(){
     if (it.tipo==="conteo"){
       cuerpo += '<div class="criterios">' + it.criterios.map((c,i)=>`
         <div class="crit-row">
-          <div class="crit-text">${esc(c.t)}${c.ayuda?`<button type="button" class="ayuda-btn" data-globo="globo-${it.id}-${i}" aria-expanded="false" aria-controls="globo-${it.id}-${i}" title="Ver ayuda">?</button><div class="globo" id="globo-${it.id}-${i}" role="note" hidden>${c.ayuda}</div>`:""}${c.auto?'<span class="auto-note">⚙ Se marca automáticamente según la duración capturada (puedes corregirlo).</span>':''}</div>
+          <div class="crit-text">${esc(c.t)}${globoHTML(c.ayuda, "globo-"+it.id+"-"+i)}${c.auto?'<span class="auto-note">⚙ Se marca automáticamente según la duración capturada (puedes corregirlo).</span>':''}</div>
           <div class="tgl-group" role="group" aria-label="Sí o No">
             <button type="button" class="tgl" data-item="${it.id}" data-crit="${i}" data-val="1">Sí</button>
             <button type="button" class="tgl" data-item="${it.id}" data-crit="${i}" data-val="0">No</button>
@@ -578,7 +607,7 @@ function renderItems(){
         </div>`).join("") + "</div>";
       if (it.notaRegla) cuerpo += '<div class="nota-regla">'+esc(it.notaRegla)+'</div>';
     } else {
-      cuerpo += '<div class="pregunta-criterio"><span>Pregunta de criterio</span>'+esc(it.pregunta)+'</div>' +
+      cuerpo += '<div class="pregunta-criterio"><span>Pregunta de criterio</span>'+esc(it.pregunta)+globoHTML(it.ayudaPregunta, "globo-"+it.id+"-p")+'</div>' +
                 '<div class="extras-hint" style="margin-top:8px">Elige el nivel que mejor describe la sesión:</div>';
       cuerpo += '<div class="niveles">' + it.niveles.map((n,v)=>`
         <label class="nivel-row" data-item="${it.id}" data-nivel="${v}">
@@ -590,7 +619,7 @@ function renderItems(){
         <div class="extras-title">MÁS… para alcanzar el 3</div>
         <div class="extras-hint" id="extras-hint-${it.id}"></div>
         ${it.extras.map((e,i)=>`
-          <label><input type="checkbox" data-item="${it.id}" data-extra="${i}"> ${esc(e.t)}${e.auto?' <span class="auto-note" style="display:inline">⚙ automático según la duración</span>':''}</label>`).join("")}
+          <label><input type="checkbox" data-item="${it.id}" data-extra="${i}"> ${esc(e.t)}${globoHTML(e.ayuda, "globo-"+it.id+"-m"+i)}${e.auto?' <span class="auto-note" style="display:inline">⚙ automático según la duración</span>':''}</label>`).join("")}
       </div>
       <div class="sugerido" id="sug-${it.id}">Puntaje sugerido: <b>—</b></div>
       <details class="rub-item">
@@ -957,11 +986,13 @@ document.addEventListener("keydown", ev=>{ if (ev.key==="Escape") cerrarGlobos()
 document.addEventListener("click", ev=>{
   const ab = ev.target.closest(".ayuda-btn");
   if (ab){
+    ev.preventDefault();   // dentro de una etiqueta no debe marcar la casilla
     const g = document.getElementById(ab.dataset.globo), abrir = g.hidden;
     cerrarGlobos(ab); g.hidden = !abrir; ab.setAttribute("aria-expanded", abrir ? "true" : "false");
     return;
   }
-  if (!ev.target.closest(".globo")) cerrarGlobos();
+  if (ev.target.closest(".globo")){ ev.preventDefault(); return; }
+  cerrarGlobos();
   const b = ev.target.closest(".tgl");
   if (b){
     const id=+b.dataset.item, i=+b.dataset.crit, val=b.dataset.val==="1";
