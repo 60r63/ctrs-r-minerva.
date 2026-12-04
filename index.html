@@ -210,10 +210,10 @@
           <table class="tabla-guia">
             <thead><tr><th>Puntaje</th><th>Definición oficial</th><th>Cómo se ve en la sesión</th><th>Ejemplo (ítem 1, Agenda)</th></tr></thead>
             <tbody>
-              <tr><td class="np n0">0</td><td><b>No presente.</b> El ítem no estuvo presente.</td><td>No se observa ninguno de los criterios del ítem.</td><td>Entra directo a hablar de lo que trae el cliente: sin puente, sin chequeo de ánimo, sin acordar temas.</td></tr>
-              <tr><td class="np n1">1</td><td><b>Presente, pero insatisfactorio.</b></td><td>Cumple algunos criterios, pero no todos. Lo intenta o lo hace a medias.</td><td>Pregunta cómo estuvo la semana y fija un tema, pero no revisa el Plan de Acción ni hace chequeo de ánimo.</td></tr>
-              <tr><td class="np n2">2</td><td><b>Presente y realizado con habilidad moderada.</b></td><td>Cumple <b>todos</b> los criterios del ítem. La rúbrica los llama «requisitos mínimos» para el 2.</td><td>Hace puente, identifica eventos, revisa el Plan de Acción, chequea el ánimo y acuerda metas concretas.</td></tr>
-              <tr><td class="np n3">3</td><td><b>Presente y realizado muy bien.</b></td><td>Cumple todo lo del 2 <b>y además</b> todas las conductas «MÁS…».</td><td>Además, prioriza los temas importantes para el cliente y sigue la agenda toda la sesión, salvo desviaciones habladas abiertamente.</td></tr>
+              <tr><td class="np n0">0</td><td><b>No presente.</b> El ítem no estuvo presente.</td><td>No se observa ninguno de los criterios del ítem.</td><td>Entra directo a hablar de lo que trae el paciente: sin puente, sin revisar el estado de ánimo, sin acordar temas.</td></tr>
+              <tr><td class="np n1">1</td><td><b>Presente, pero insatisfactorio.</b></td><td>Cumple algunos criterios, pero no todos. Lo intenta o lo hace a medias.</td><td>Pregunta cómo estuvo la semana y fija un tema, pero no revisa el Plan de Acción ni revisa el estado de ánimo.</td></tr>
+              <tr><td class="np n2">2</td><td><b>Presente y realizado con habilidad moderada.</b></td><td>Cumple <b>todos</b> los criterios del ítem. La rúbrica los llama «requisitos mínimos» para el 2.</td><td>Hace puente, identifica eventos, revisa el Plan de Acción, revisa el estado de ánimo y acuerda metas concretas.</td></tr>
+              <tr><td class="np n3">3</td><td><b>Presente y realizado muy bien.</b></td><td>Cumple todo lo del 2 <b>y además</b> todas las conductas «MÁS…».</td><td>Además, prioriza los temas importantes para el paciente y sigue la agenda toda la sesión, salvo desviaciones habladas abiertamente.</td></tr>
             </tbody>
           </table>
           <div class="nota-guia">
@@ -360,62 +360,62 @@ const ITEMS = [
       {t:"¿Hizo la transición (puente) con la sesión anterior?"},
       {t:"¿Identificó eventos significativos (positivos y/o negativos) desde la sesión anterior?"},
       {t:"¿Revisó el Plan de Acción? (la revisión completa puede hacerse como parte de la agenda)"},
-      {t:"¿Hizo un chequeo del estado de ánimo?"},
+      {t:"¿Hizo una revisión del estado de ánimo?"},
       {t:"¿Identificó metas o problemas específicos para trabajar en la sesión?"}
     ],
     extras:[
-      {t:"Se aseguró de que todos los temas importantes para el cliente se abordaran y priorizaran."},
+      {t:"Se aseguró de que todos los temas importantes para el paciente se abordaran y priorizaran."},
       {t:"Siguió la agenda durante toda la sesión, salvo que se hablara abiertamente de desviarse de ella."}
     ]},
   { id:2, titulo:"Retroalimentación", intro:"El terapeuta…", tipo:"conteo",
     rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Indagó la reacción del cliente a la sesión, al terapeuta o al proceso terapéutico?"},
-      {t:"¿Se aseguró de que el cliente entendiera y estuviera de acuerdo con el plan de tratamiento?"},
+      {t:"¿Indagó la reacción del paciente a la sesión, al terapeuta o al proceso terapéutico?"},
+      {t:"¿Se aseguró de que el paciente entendiera y estuviera de acuerdo con el plan de tratamiento?"},
       {t:"¿Respondió adecuadamente a la retroalimentación?"}
     ],
     extras:[
       {t:"Pidió retroalimentación de manera fluida a lo largo de toda la sesión (agenda, transiciones, uso de técnicas y/o elaboración del Plan de Acción)."}
     ]},
   { id:3, titulo:"Comprensión", intro:"El terapeuta…", tipo:"niveles",
-    pregunta:"¿Demostró que en general escuchó y comprendió el contenido de lo que expresó el cliente, repitiendo, resumiendo, etc., lo que dijo durante la sesión?",
+    pregunta:"¿Demostró que en general escuchó y comprendió lo que el paciente expresó durante la sesión (por ejemplo, repitiendo o resumiendo lo que dijo)?",
     nivel3:"Escuchó y reflejó de manera consistente durante toda la sesión MÁS todas las conductas «MÁS…».",
     niveles:[
-      "No demostró que en general escuchó y comprendió el contenido de lo que expresó el cliente.",
-      "Escuchó y reflejó de manera inconsistente lo que dijo el cliente.",
-      "Escuchó y reflejó lo que dijo el cliente durante toda la sesión."
+      "No demostró que en general escuchó y comprendió lo que el paciente expresó.",
+      "Escuchó y reflejó de manera inconsistente lo que dijo el paciente.",
+      "Escuchó y reflejó lo que dijo el paciente durante toda la sesión."
     ],
     extras:[
-      {t:"Demostró que reconocía y comprendía el estado emocional del cliente mediante validación, reflejo y empatía."},
-      {t:"Habló del estado emocional del cliente en el contexto de la conceptualización."},
+      {t:"Demostró que reconocía y comprendía el estado emocional del paciente mediante validación, reflejo y empatía."},
+      {t:"Habló del estado emocional del paciente en el contexto de la conceptualización."},
       {t:"Esa comprensión emocional se transmitió con una combinación de palabras, expresiones, gestos, tono y lenguaje corporal a lo largo de la sesión."}
     ]},
   { id:4, titulo:"Efectividad interpersonal", intro:"A lo largo de la sesión, el terapeuta…", tipo:"conteo",
     rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o dos criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Demostró interés por el cliente y lo ayudó a alcanzar sus metas?"},
-      {t:"¿Dio reforzamiento positivo a las acciones del cliente (p. ej., completar los Planes de Acción)?"},
+      {t:"¿Demostró interés genuino por el paciente y le ayudó a alcanzar sus metas?"},
+      {t:"¿Dio reforzamiento positivo a las acciones del paciente (p. ej., completar el Plan de Acción)?"},
       {t:"¿Mantuvo una conducta profesional y ética?"}
     ],
     extras:[
-      {t:"Con palabras, gestos y expresiones mostró calidez, autenticidad y aceptación incondicional (ausencia de juicio), haciendo comentarios positivos sobre el carácter o las cualidades del cliente (p. ej., fortaleza, determinación, cuidado, visión, valores, integridad)."}
+      {t:"Con palabras, gestos y expresiones mostró calidez, autenticidad y aceptación incondicional (ausencia de juicio), haciendo comentarios positivos sobre el carácter o las cualidades del paciente (p. ej., fortaleza, determinación, cuidado, visión, valores, integridad)."}
     ]},
   { id:5, titulo:"Colaboración", intro:"El terapeuta…", tipo:"conteo",
     rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Pidió la opinión o el acuerdo del cliente al establecer la agenda y respondió adecuadamente a lo que aportó?"},
-      {t:"¿Pidió la opinión o el acuerdo del cliente al elegir o usar técnicas de TCC y respondió adecuadamente?"},
-      {t:"¿Pidió la opinión o el acuerdo del cliente al definir el Plan de Acción entre sesiones y respondió adecuadamente?"}
+      {t:"¿Pidió la opinión o el acuerdo del paciente al establecer la agenda y respondió adecuadamente a lo que aportó?"},
+      {t:"¿Pidió la opinión o el acuerdo del paciente al elegir o usar técnicas de TCC y respondió adecuadamente?"},
+      {t:"¿Pidió la opinión o el acuerdo del paciente al definir el Plan de Acción entre sesiones y respondió adecuadamente?"}
     ],
     extras:[
-      {t:"A lo largo de la sesión se esforzó de manera constante por invitar la participación o el acuerdo del cliente en cada decisión importante, y respondió adecuadamente."},
-      {t:"La colaboración produjo una dirección de la sesión aceptable para ambos."}
+      {t:"A lo largo de la sesión procuró de manera constante que el paciente participara o diera su acuerdo en cada decisión importante, y respondió adecuadamente."},
+      {t:"La colaboración llevó a un rumbo de la sesión acordado por ambos."}
     ]},
   { id:6, titulo:"Ritmo y uso eficiente del tiempo", intro:"El terapeuta…", tipo:"conteo",
     rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno de los criterios, pero no ambos.", "Cumplió ambos criterios.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Asignó el tiempo apropiado a cada segmento: transición y agenda; intervención(es); retroalimentación y planeación de acciones?"},
-      {t:"¿Terminó la sesión en 40 a 60 minutos?", auto:"40-60"}
+      {t:"¿Asignó el tiempo apropiado a cada segmento: transición y agenda; intervención(es); retroalimentación y elaboración del Plan de Acción?"},
+      {t:"¿La sesión duró entre 40 y 60 minutos?", auto:"40-60"}
     ],
     extras:[
       {t:"Marcó un ritmo que permitió que la conversación pasara con fluidez por cada segmento."},
@@ -424,15 +424,15 @@ const ITEMS = [
     ]},
   { id:7, titulo:"Descubrimiento guiado", intro:"El terapeuta…", tipo:"conteo",
     ceroSi:[0,2], notaRegla:"Regla de la rúbrica: si no hubo ningún intento de lograr un cambio cognitivo (primer y tercer criterio en No), el puntaje es 0 aunque haya evitado el sesgo.",
-    rubrica:["No hizo ningún intento por ayudar al cliente a lograr un cambio cognitivo.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
+    rubrica:["No hizo ningún intento por ayudar al paciente a lograr un cambio cognitivo.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Diseñó y condujo la sesión para ayudar al cliente a lograr un cambio cognitivo respecto a los temas de la agenda?"},
-      {t:"A lo largo de la sesión, ¿evitó mostrar sesgo y evitó usar instrucciones, argumentos o coerción para que el cliente “viera” las cosas como el terapeuta cree que debería verlas?"},
+      {t:"¿Diseñó y condujo la sesión para ayudar al paciente a lograr un cambio cognitivo respecto a los temas de la agenda?"},
+      {t:"A lo largo de la sesión, ¿evitó mostrar sesgo y evitó usar instrucciones, argumentos o coerción para que el paciente “viera” las cosas como el terapeuta cree que debería verlas?"},
       {t:"¿Evaluó el cambio cognitivo después de una intervención?"}
     ],
     extras:[
-      {t:"A lo largo de la sesión, usó con habilidad el proceso de descubrimiento para que el cliente llegara a sus propias conclusiones."},
-      {t:"Evaluó el impacto potencial del cambio cognitivo en las emociones y conductas del cliente."}
+      {t:"A lo largo de la sesión, usó con habilidad el proceso de descubrimiento para que el paciente llegara a sus propias conclusiones."},
+      {t:"Evaluó el impacto potencial del cambio cognitivo en las emociones y conductas del paciente."}
     ]},
   { id:8, titulo:"Foco en cogniciones y conductas clave", intro:"El terapeuta…", tipo:"niveles",
     pregunta:"¿Se enfocó en cogniciones, imágenes, sensaciones, emociones, conductas y/o significados específicos sobre las aspiraciones o desafíos asociados con los temas de la agenda?",
@@ -443,25 +443,25 @@ const ITEMS = [
       "Se enfocó en cogniciones, imágenes, sensaciones, emociones, conductas y/o significados específicos sobre las aspiraciones o desafíos asociados con los temas de la agenda."
     ],
     extras:[
-      {t:"Esos elementos fueron los más relevantes, con mayor potencial de impacto positivo en las aspiraciones o desafíos del cliente relacionados con la agenda."}
+      {t:"Esos elementos fueron los más relevantes, con mayor potencial de impacto positivo en las aspiraciones o desafíos del paciente relacionados con la agenda."}
     ]},
   { id:9, titulo:"Estrategia de cambio", intro:"El terapeuta…", tipo:"conteo",
-    rubrica:["No pareció tener ninguna estrategia que incorporara técnicas basadas en evidencia (TCC).", "Pareció tener una estrategia, pero no incluyó el uso de una técnica basada en evidencia (TCC) apropiada.", "Habló con el cliente de una estrategia general de cambio y usó al menos una técnica basada en evidencia (TCC) apropiada.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
+    rubrica:["No pareció tener ninguna estrategia que incorporara técnicas basadas en evidencia (TCC).", "Pareció tener una estrategia, pero no incluyó el uso de una técnica basada en evidencia (TCC) apropiada.", "Habló con el paciente de una estrategia general de cambio y usó al menos una técnica basada en evidencia (TCC) apropiada.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Habló con el cliente de técnicas basadas en evidencia (TCC) como parte de una estrategia general de cambio?"},
+      {t:"¿Habló con el paciente de técnicas basadas en evidencia (TCC) como parte de una estrategia general de cambio?"},
       {t:"¿Eligió y usó al menos una técnica basada en evidencia, identificable y apropiada para el tema de la agenda que se trabajaba?"}
     ],
     extras:[
       {t:"Explicó la justificación (el porqué) de la técnica."},
       {t:"Ofreció otras opciones (si aplicaba)."},
-      {t:"Obtuvo el acuerdo del cliente para participar en el uso de las técnicas."}
+      {t:"Obtuvo el acuerdo del paciente para participar en el uso de las técnicas."}
     ]},
   { id:10, titulo:"Aplicación de la técnica de TCC", intro:"El terapeuta…", tipo:"conteo", campoTecnicas:true,
     ceroSi:[0], notaRegla:"Regla de la rúbrica: si la técnica no se aplicó con habilidad suficiente para ser reconocible (primer criterio en No), el puntaje es 0.",
     rubrica:["El intento de aplicar una técnica de TCC no tuvo la habilidad suficiente para que la técnica fuera reconocible.", "Logró uno de los criterios, pero no el otro.", "Aplicó la técnica con habilidad suficiente para cumplir ambos criterios.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Aplicó una técnica de TCC con suficiente habilidad como para que fuera reconocible?"},
-      {t:"¿Aplicó la técnica de manera que probablemente facilitaría el cambio en un cliente motivado?"}
+      {t:"¿Aplicó la técnica de manera que probablemente facilitaría el cambio en un paciente motivado?"}
     ],
     extras:[
       {t:"Demostró buena familiaridad con la técnica."},
@@ -472,12 +472,12 @@ const ITEMS = [
     rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Revisó el Plan de Acción de la sesión anterior?"},
-      {t:"¿Pidió la opinión o el acuerdo del cliente, o incorporó las ideas que el cliente ofreció espontáneamente, al elaborar el nuevo Plan de Acción?"},
-      {t:"¿Elaboró un Plan de Acción basado en el trabajo de la sesión (o continuado de una anterior) que, de completarse, respondería una pregunta o ayudaría al cliente a afrontar mejor, desarrollar una nueva habilidad o mejorar sus relaciones?"}
+      {t:"¿Pidió la opinión o el acuerdo del paciente, o incorporó las ideas que el paciente ofreció espontáneamente, al elaborar el nuevo Plan de Acción?"},
+      {t:"¿Elaboró un Plan de Acción basado en el trabajo de la sesión (o continuado de una anterior) que, de completarse, respondería una pregunta o ayudaría al paciente a afrontar mejor, desarrollar una nueva habilidad o mejorar sus relaciones?"}
     ],
     extras:[
-      {t:"Se aseguró de que el cliente supiera qué hacer y pudiera hacerlo, y se especificó cuándo, dónde, con qué frecuencia y por cuánto tiempo."},
-      {t:"Evaluó la probabilidad razonable de que el cliente lo completara."},
+      {t:"Se aseguró de que el paciente supiera qué hacer y pudiera hacerlo, y se especificó cuándo, dónde, con qué frecuencia y por cuánto tiempo."},
+      {t:"Evaluó la probabilidad razonable de que el paciente lo completara."},
       {t:"Abordó cualquier dificultad u obstáculo que pudiera reducir esa probabilidad."}
     ]}
 ];
@@ -675,7 +675,7 @@ function avisoItem6(){
   const el2 = document.getElementById("aviso6");
   let msg = "";
   if (marcado && fuera){
-    msg = "⚠ El ítem 6 indica que la sesión terminó en 40–60 minutos, pero la duración capturada ("+(d===null?"sin capturar":d+" min")+") está fuera de ese rango. Revisa la duración o el criterio.";
+    msg = "⚠ El ítem 6 indica que la sesión duró entre 40 y 60 minutos, pero la duración capturada ("+(d===null?"sin capturar":d+" min")+") está fuera de ese rango. Revisa la duración o el criterio.";
   }
   if (el){ el.hidden = !msg; el.textContent = msg; }
   if (el2){ el2.hidden = !msg; el2.textContent = msg; }
@@ -834,7 +834,7 @@ function construirReporte(){
 
   const st6 = state.items[6], dur = duracionNum();
   const aviso6 = (st6.resp[1]===true && (dur===null || dur<40 || dur>60))
-    ? '<p style="color:#8a6d1a"><b>Aviso:</b> el ítem 6 indica que la sesión terminó en 40–60 minutos, pero la duración capturada ('+(dur===null?"sin capturar":dur+" min")+') está fuera de ese rango.</p>' : "";
+    ? '<p style="color:#8a6d1a"><b>Aviso:</b> el ítem 6 indica que la sesión duró entre 40 y 60 minutos, pero la duración capturada ('+(dur===null?"sin capturar":dur+" min")+') está fuera de ese rango.</p>' : "";
 
   const val = validar();
   const incompleto = val.ok ? "" :
