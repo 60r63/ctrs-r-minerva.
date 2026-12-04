@@ -236,10 +236,6 @@
             <li><b>Certificación en TCC:</b> cada grabación que se envía debe obtener <b>22 o más</b>.</li>
             <li><b>Supervisión individual o grupal:</b> para aprobar, al menos <b>3 grabaciones</b> deben obtener 22 o más.</li>
           </ul>
-          <h4>Sobre la regla «ningún ítem en 0»</h4>
-          <p>Esta regla <b>no viene del Beck Institute: la agregó la clínica</b>. El Beck Institute solo pide que el total sea <b>22 o más</b>. La clínica pide además que <b>ningún ítem quede en 0</b>.</p>
-          <p><b>Ejemplo:</b> un terapeuta saca 3 en nueve ítems y 0 en Agenda y en Plan de Acción. Su total es 27. Con la regla del Beck Institute aprobaría, aunque no hizo agenda ni Plan de Acción. Con la regla de la clínica, <b>no aprueba</b>.</p>
-          <p>La regla viene activada. Si quieres calificar solo con el criterio del Beck Institute, desmarca la casilla «Exigir que ningún ítem tenga 0 para aprobar» en el panel de Resultados.</p>
           <p class="mini">No confundas la <b>CTS-R</b> británica con la <b>CTRS-R</b> del Beck Institute: tienen nombres casi iguales pero son instrumentos distintos.</p>
         </div>
 
@@ -298,8 +294,7 @@
           <div style="margin-top:10px"><span class="resultado-txt pendiente" id="resTexto">Pendiente</span></div>
           <div class="motivos" id="resMotivos"></div>
           <div class="config-row">
-            <label><input type="checkbox" id="cfgSinCeros" checked> Exigir que ningún ítem tenga 0 para aprobar</label>
-            <div style="font-size:12px;color:var(--gris)">Criterio de aprobación: total ≥ 22 puntos.</div>
+            <div style="font-size:12px;color:var(--gris)">Criterio de aprobación: total ≥ 22 puntos (estándar del Beck Institute).</div>
           </div>
           <div class="aviso" id="aviso6" hidden></div>
         </div>
@@ -485,7 +480,6 @@ function estadoInicial(){
     version:1,
     ident:{terapeuta:"",evaluador:"",sesion:"",fecha:hoyISO(),duracion:"",formato:""},
     items,
-    config:{sinCeros:true},
     finales:{fortalezas:"",metas:"",firma:""}
   };
 }
@@ -640,7 +634,6 @@ function syncItem(id){
 function syncIdentFinales(){
   document.querySelectorAll("[data-ident]").forEach(el=>{ el.value = state.ident[el.dataset.ident] ?? ""; });
   document.querySelectorAll("[data-final]").forEach(el=>{ el.value = state.finales[el.dataset.final] ?? ""; });
-  document.getElementById("cfgSinCeros").checked = !!state.config.sinCeros;
 }
 function syncTodo(){ syncIdentFinales(); ITEMS.forEach(it=>syncItem(it.id)); actualizarResultados(); }
 
@@ -668,23 +661,22 @@ function aplicarAutomaticos(){
 
 /* ================= Resultados ================= */
 function resumen(){
-  let total=0, calificados=0, ceros=[], puntajes={};
+  let total=0, calificados=0, puntajes={};
   ITEMS.forEach(it=>{
     const p = puntajeFinal(it, state.items[it.id]);
     puntajes[it.id]=p;
-    if (p!==null){ total+=p; calificados++; if(p===0) ceros.push(it); }
+    if (p!==null){ total+=p; calificados++; }
   });
   const completo = calificados===ITEMS.length;
   let resultado="Pendiente", motivos=[];
   if (completo){
-    if (total>=APROBACION && (!state.config.sinCeros || ceros.length===0)) resultado="Aprobado";
+    if (total>=APROBACION) resultado="Aprobado";
     else {
       resultado="No aprobado";
-      if (total<APROBACION) motivos.push("El total ("+total+") es menor que "+APROBACION+" puntos: todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute.");
-      if (state.config.sinCeros && ceros.length) motivos.push("Hay ítems con puntaje 0 y la opción «Exigir que ningún ítem tenga 0» está activa: "+ceros.map(c=>c.id+". "+c.titulo).join("; ")+".");
+      motivos.push("El total ("+total+") es menor que "+APROBACION+" puntos: todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute.");
     }
   }
-  return {total,calificados,completo,ceros,puntajes,resultado,motivos};
+  return {total,calificados,completo,puntajes,resultado,motivos};
 }
 function prioridades(r){
   const calif = ITEMS.filter(it=>r.puntajes[it.id]!==null && r.puntajes[it.id]<3)
@@ -753,7 +745,6 @@ function cargarBorrador(){
 function aplicarEstado(data){
   const nuevo = estadoInicial();
   Object.keys(nuevo.ident).forEach(k=>{ if (data.ident && data.ident[k]!=null) nuevo.ident[k] = String(data.ident[k]); });
-  nuevo.config = Object.assign(nuevo.config, data.config||{});
   nuevo.finales = Object.assign(nuevo.finales, data.finales||{});
   ITEMS.forEach(it=>{
     const s=(data.items||{})[it.id]; if(!s) return;
@@ -840,7 +831,7 @@ function construirReporte(){
     <div class="tot-box">
       <div>Total: <span class="n">${r.total}</span> / 33</div>
       <div class="${r.resultado==="Aprobado"?"res-ap":"res-no"}">${r.resultado}</div>
-      <div style="font-size:9pt;color:#555">Criterio: ≥ ${APROBACION} puntos${state.config.sinCeros?" y ningún ítem en 0":""}.</div>
+      <div style="font-size:9pt;color:#555">Criterio: ≥ ${APROBACION} puntos (estándar del Beck Institute).</div>
     </div>
     ${r.motivos.length?'<p style="color:#b3261e">'+r.motivos.map(esc).join("<br>")+"</p>":""}
     ${aviso6}
@@ -927,7 +918,6 @@ document.addEventListener("change", ev=>{
     state.items[id].manual = el.value==="" ? null : +el.value;
     syncItem(id); actualizarResultados(); guardar(); return;
   }
-  if (el.id==="cfgSinCeros"){ state.config.sinCeros = el.checked; actualizarResultados(); guardar(); return; }
   if (el.id==="fileJson" && el.files && el.files[0]){ importarJSON(el.files[0]); el.value=""; return; }
 });
 document.addEventListener("input", ev=>{
