@@ -47,6 +47,11 @@
   .crit-row:last-child{border-bottom:none}
   .crit-text{flex:1}
   .auto-note{display:block;font-size:12px;color:var(--amarillo)}
+  .ayuda-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;border-radius:50%;border:1.5px solid var(--azul);background:#fff;color:var(--azul);font-weight:bold;font-size:13px;line-height:1;cursor:pointer;vertical-align:middle;padding:0}
+  .ayuda-btn[aria-expanded="true"]{background:var(--azul);color:#fff}
+  .globo{position:relative;margin-top:8px;background:#fff;border:1.5px solid var(--azul);border-radius:8px;padding:8px 12px;font-size:13.5px;box-shadow:0 3px 10px rgba(31,56,100,.15)}
+  .globo::before{content:"";position:absolute;top:-7px;left:18px;width:12px;height:12px;background:#fff;border-left:1.5px solid var(--azul);border-top:1.5px solid var(--azul);transform:rotate(45deg)}
+  .globo p{margin:0 0 5px}.globo p:last-child{margin-bottom:0}
   .tgl-group{display:flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;flex:0 0 auto}
   .tgl{border:none;background:#fff;padding:6px 16px;cursor:pointer;font:inherit;color:var(--gris)}
   .tgl + .tgl{border-left:1px solid var(--borde)}
@@ -231,6 +236,9 @@
           </div>
           <div class="nota-guia">
             <b>Ítem 8, «aspiraciones» y no «metas»:</b> no es un error de traducción. La rúbrica usa <i>aspirations</i> en el ítem 8 y <i>goals</i> en los ítems 1 y 4. En el enfoque actual del Beck Institute, las <b>aspiraciones</b> son lo que el paciente quiere para su vida, ligado a sus valores (por ejemplo, «ser un buen papá»), y las <b>metas</b> son los pasos concretos hacia ellas (por ejemplo, «llamar a un amigo este fin de semana»).
+          </div>
+          <div class="nota-guia">
+            <b>Ítem 9, ¿hay que nombrar la técnica?</b> El criterio 1 pide que el terapeuta <b>hable con el paciente</b> del plan para trabajar el tema: qué van a hacer y para qué. No es necesario usar términos técnicos («técnica», «TCC», «basado en evidencia»); basta con lenguaje sencillo. La técnica sí puede aplicarse de forma socrática y natural; lo que no debe quedar oculto es el plan, porque en TCC el paciente aprende a usar las herramientas por sí mismo. Si el terapeuta aplica bien una técnica pero nunca la comparte, el criterio 1 es No y el ítem 9 vale 1. La naturalidad y el estilo socrático se califican en los ítems 7 (descubrimiento guiado) y 10 (aplicación). Lo ideal es anunciar el plan antes de aplicar la técnica, para poder obtener el acuerdo del paciente, que es uno de los «MÁS…» para el 3. Nombrarlo al final y relacionarlo con el problema también muestra que se habló, aunque con menos colaboración.
           </div>
           <details class="sub-guia">
             <summary>Ver qué pide cada ítem y cómo se asigna cada puntaje</summary>
@@ -459,7 +467,11 @@ const ITEMS = [
   { id:9, titulo:"Estrategia de cambio", intro:"El terapeuta…", tipo:"conteo",
     rubrica:["No pareció tener ninguna estrategia que incorporara técnicas basadas en evidencia (TCC).", "Pareció tener una estrategia, pero no incluyó el uso de una técnica basada en evidencia (TCC) apropiada.", "Habló con el paciente de una estrategia general de cambio y usó al menos una técnica basada en evidencia (TCC) apropiada.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
-      {t:"¿Habló con el paciente de técnicas basadas en evidencia (TCC) como parte de una estrategia general de cambio?"},
+      {t:"¿Habló con el paciente de técnicas basadas en evidencia (TCC) como parte de una estrategia general de cambio?",
+       ayuda:'<p><b>¿Qué cuenta?</b> Que el terapeuta le diga al paciente, en palabras sencillas, qué van a hacer con el tema y para qué. No necesita decir «técnica» ni «TCC».</p>'+
+             '<p>✔ <b>Sí:</b> «Ese pensamiento te pesa mucho. ¿Lo revisamos juntos para ver qué tan cierto es?»</p>'+
+             '<p>✘ <b>No:</b> aplica la técnica, aunque sea muy bien, sin que el paciente sepa qué están haciendo ni para qué.</p>'+
+             '<p>★ <b>Para el 3:</b> además explica el porqué, ofrece opciones y pide su acuerdo («¿Te late intentarlo?»).</p>'},
       {t:"¿Eligió y usó al menos una técnica basada en evidencia, identificable y apropiada para el tema acordado en la agenda que se trabajaba?"}
     ],
     extras:[
@@ -558,7 +570,7 @@ function renderItems(){
     if (it.tipo==="conteo"){
       cuerpo += '<div class="criterios">' + it.criterios.map((c,i)=>`
         <div class="crit-row">
-          <div class="crit-text">${esc(c.t)}${c.auto?'<span class="auto-note">⚙ Se marca automáticamente según la duración capturada (puedes corregirlo).</span>':''}</div>
+          <div class="crit-text">${esc(c.t)}${c.ayuda?`<button type="button" class="ayuda-btn" data-globo="globo-${it.id}-${i}" aria-expanded="false" aria-controls="globo-${it.id}-${i}" title="Ver ayuda">?</button><div class="globo" id="globo-${it.id}-${i}" role="note" hidden>${c.ayuda}</div>`:""}${c.auto?'<span class="auto-note">⚙ Se marca automáticamente según la duración capturada (puedes corregirlo).</span>':''}</div>
           <div class="tgl-group" role="group" aria-label="Sí o No">
             <button type="button" class="tgl" data-item="${it.id}" data-crit="${i}" data-val="1">Sí</button>
             <button type="button" class="tgl" data-item="${it.id}" data-crit="${i}" data-val="0">No</button>
@@ -934,7 +946,22 @@ function importarJSON(file){
 }
 
 /* ================= Eventos ================= */
+function cerrarGlobos(excepto){
+  document.querySelectorAll(".ayuda-btn[aria-expanded='true']").forEach(btn=>{
+    if (btn===excepto) return;
+    btn.setAttribute("aria-expanded","false");
+    document.getElementById(btn.dataset.globo).hidden = true;
+  });
+}
+document.addEventListener("keydown", ev=>{ if (ev.key==="Escape") cerrarGlobos(); });
 document.addEventListener("click", ev=>{
+  const ab = ev.target.closest(".ayuda-btn");
+  if (ab){
+    const g = document.getElementById(ab.dataset.globo), abrir = g.hidden;
+    cerrarGlobos(ab); g.hidden = !abrir; ab.setAttribute("aria-expanded", abrir ? "true" : "false");
+    return;
+  }
+  if (!ev.target.closest(".globo")) cerrarGlobos();
   const b = ev.target.closest(".tgl");
   if (b){
     const id=+b.dataset.item, i=+b.dataset.crit, val=b.dataset.val==="1";
