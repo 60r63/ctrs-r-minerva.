@@ -221,6 +221,14 @@
           </div>
           <p class="nota-guia">En los ítems <b>3 (Comprensión)</b> y <b>8 (Foco en cogniciones y conductas clave)</b> hay una sola pregunta de criterio. El puntaje no se calcula contando respuestas: se elige el nivel 0, 1 o 2 según su descripción, y el 3 se alcanza con las casillas «MÁS…».</p>
           <p class="nota-guia">En los ítems <b>7 (Descubrimiento guiado)</b> y <b>10 (Aplicación de la técnica)</b> la rúbrica tiene una regla especial para el 0: si no hubo ningún intento de cambio cognitivo (ítem 7), o si la técnica no fue reconocible (ítem 10), el puntaje es 0. La app la aplica sola.</p>
+          <div class="nota-guia">
+            <b>Ítem 2, «¿Respondió adecuadamente a la retroalimentación que le dio el paciente?»:</b> evalúa cómo reacciona el terapeuta cuando el paciente le dice lo que piensa o siente de la sesión, del terapeuta o del trabajo realizado. Según el manual de la escala, responder adecuadamente es tomar en serio esa reacción, positiva o negativa, y ajustar lo que hace cuando es necesario.
+            <ul style="margin:6px 0 0 18px;padding:0">
+              <li><b>Ejemplo:</b> el paciente dice «Me sentí presionado con el ejercicio y no le vi sentido».</li>
+              <li><b>Responde adecuadamente:</b> agradece, valida y ajusta. «Gracias por decírmelo. ¿Qué parte te hizo sentir presionado? Podemos hacerlo de otra forma.»</li>
+              <li><b>No responde adecuadamente:</b> se pone a la defensiva, lo ignora o insiste igual. «Es que tienes que hacerlo para mejorar.»</li>
+            </ul>
+          </div>
           <details class="sub-guia">
             <summary>Ver qué pide cada ítem y cómo se asigna cada puntaje</summary>
             <div id="refItems"></div>
@@ -372,7 +380,7 @@ const ITEMS = [
     criterios:[
       {t:"¿Indagó la reacción del paciente a la sesión, al terapeuta o al proceso terapéutico?"},
       {t:"¿Se aseguró de que el paciente entendiera y estuviera de acuerdo con el plan de tratamiento?"},
-      {t:"¿Respondió adecuadamente a la retroalimentación?"}
+      {t:"¿Respondió adecuadamente a la retroalimentación que le dio el paciente?"}
     ],
     extras:[
       {t:"Pidió retroalimentación de manera fluida a lo largo de toda la sesión (agenda, transiciones, uso de técnicas y/o elaboración del Plan de Acción)."}
