@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTRS-R · Calificación de sesiones · Clínica Minerva</title>
+<style>
+  :root{
+    --azul:#1F3864; --azul-claro:#2e4d85; --fondo:#f2f5fa; --borde:#d4dbe8;
+    --ok:#2e7d32; --mal:#b3261e; --gris:#6b7280; --amarillo:#8a6d1a; --amarillo-f:#fdf6e3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--fondo);color:#1c2430;font-size:15px;line-height:1.45}
+  h1,h2,h3{color:var(--azul);margin:0 0 .5em}
+  .container{max-width:960px;margin:0 auto;padding:16px 16px 60px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:18px 20px;margin:0 0 18px;box-shadow:0 1px 3px rgba(31,56,100,.08)}
+  .card.flash{outline:3px solid var(--mal);outline-offset:2px}
+
+  /* Barra superior fija */
+  .topbar{position:sticky;top:0;z-index:50;background:var(--azul);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .topbar-inner{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+  .brand{font-size:15px}
+  .live{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+  .minibar{width:120px;height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+  .minibar div{height:100%;width:0;background:#9fc2ff;transition:width .25s}
+  .badge{padding:2px 10px;border-radius:12px;font-weight:bold;background:rgba(255,255,255,.2)}
+  .badge.aprobado{background:#2e7d32}
+  .badge.noaprobado{background:#b3261e}
+
+  .draft-note{background:#e8f0fe;border:1px solid #b9ccf1;color:var(--azul);padding:8px 12px;border-radius:8px;font-size:13px}
+
+  /* Identificación */
+  .grid-ident{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .campo label{display:block;font-size:13px;font-weight:bold;color:var(--azul);margin-bottom:4px}
+  .campo input,.campo select,.campo textarea{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;font:inherit;background:#fff}
+  .campo input:focus,.campo select:focus,.campo textarea:focus,textarea:focus{outline:2px solid var(--azul-claro);outline-offset:0}
+
+  /* Ítems */
+  .item-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .item-num{background:var(--azul);color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:bold;flex:0 0 30px}
+  .item-head h2{margin:0;font-size:18px;flex:1}
+  .score-pill{min-width:44px;text-align:center;font-weight:bold;font-size:16px;border-radius:8px;padding:4px 10px;background:#eef2f9;color:var(--azul);border:1px solid var(--borde)}
+  .score-pill.manual{background:#fdf1e0;border-color:#e4c892;color:#7a4e00}
+  .intro{color:var(--gris);font-style:italic;margin:0 0 10px}
+
+  .crit-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--borde)}
+  .crit-row:last-child{border-bottom:none}
+  .crit-text{flex:1}
+  .auto-note{display:block;font-size:12px;color:var(--amarillo)}
+  .tgl-group{display:flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;flex:0 0 auto}
+  .tgl{border:none;background:#fff;padding:6px 16px;cursor:pointer;font:inherit;color:var(--gris)}
+  .tgl + .tgl{border-left:1px solid var(--borde)}
+  .tgl.on-si{background:var(--ok);color:#fff;font-weight:bold}
+  .tgl.on-no{background:var(--mal);color:#fff;font-weight:bold}
+
+  .nivel-row{display:block;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;margin:6px 0;cursor:pointer}
+  .nivel-row input{margin-right:8px}
+  .nivel-row.sel{border-color:var(--azul);background:#eef2f9}
+  .nivel-row b{color:var(--azul)}
+
+  .extras{margin-top:12px;border:1px solid var(--borde);border-radius:8px;padding:10px 12px;background:#f8fafd}
+  .extras legend,.extras .extras-title{font-weight:bold;color:var(--azul);font-size:14px;margin-bottom:4px}
+  .extras.deshabilitado{opacity:.55}
+  .extras label{display:block;padding:4px 0;cursor:pointer}
+  .extras input{margin-right:8px}
+  .extras-hint{font-size:12px;color:var(--gris);margin:2px 0 6px}
+
+  .sugerido{margin-top:12px;padding:10px 12px;background:#eef2f9;border-radius:8px;border-left:4px solid var(--azul)}
+  .sugerido b{font-size:17px}
+
+  .manual-box{margin-top:10px}
+  .manual-box .manual-controls{display:none;margin-top:8px;padding:10px 12px;border:1px solid #e4c892;background:#fdf6e9;border-radius:8px}
+  .manual-box.activo .manual-controls{display:block}
+  .manual-controls select{padding:6px;border:1px solid var(--borde);border-radius:6px;font:inherit}
+  .justif-req{color:var(--mal);font-size:13px;font-weight:bold}
+  textarea{width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;font:inherit;resize:vertical;min-height:60px}
+  .retro-box{margin-top:12px}
+  .retro-box > label,.manual-box > label{font-weight:bold;color:var(--azul);font-size:14px;display:block;margin-bottom:4px}
+  .aviso{margin-top:10px;background:var(--amarillo-f);border:1px solid #e0cf90;color:var(--amarillo);padding:8px 12px;border-radius:8px;font-size:14px}
+
+  /* Resultados */
+  .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:720px){.res-grid{grid-template-columns:1fr}}
+  .total-big{font-size:38px;font-weight:bold;color:var(--azul)}
+  .progress{height:14px;background:#e3e9f3;border-radius:7px;overflow:hidden;margin:8px 0}
+  .progress div{height:100%;width:0;background:var(--azul);transition:width .25s}
+  .resultado-txt{font-size:20px;font-weight:bold;padding:8px 14px;border-radius:8px;display:inline-block}
+  .resultado-txt.aprobado{background:#e5f3e6;color:var(--ok)}
+  .resultado-txt.noaprobado{background:#fdeceb;color:var(--mal)}
+  .resultado-txt.pendiente{background:#eef2f9;color:var(--gris)}
+  .motivos{font-size:13px;color:var(--mal);margin-top:6px}
+  .config-row{margin-top:10px;font-size:14px}
+  .chart-wrap{margin-top:6px}
+  .prioridades{margin-top:10px}
+  .prioridades span{display:inline-block;background:#fdeceb;border:1px solid #f0b8b4;color:var(--mal);border-radius:14px;padding:3px 12px;margin:3px 6px 3px 0;font-size:13px;font-weight:bold}
+  .botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .btn{background:var(--azul);color:#fff;border:none;border-radius:8px;padding:10px 18px;font:inherit;font-weight:bold;cursor:pointer}
+  .btn:hover{background:var(--azul-claro)}
+  .btn.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+  .btn.peligro{background:#fff;color:var(--mal);border:1px solid var(--mal)}
+  .credits{font-size:12px;color:var(--gris);text-align:center;margin-top:24px;padding:0 10px}
+
+  /* Guía del evaluador (plegable) */
+  .guia{background:#fff;border:1px solid var(--borde);border-left:4px solid var(--azul);border-radius:10px;margin:0 0 18px;box-shadow:0 1px 3px rgba(31,56,100,.08)}
+  .guia > summary{cursor:pointer;padding:12px 16px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+  .guia > summary::-webkit-details-marker{display:none}
+  .guia > summary::after{content:"Mostrar ▾";margin-left:auto;font-size:13px;color:var(--azul);font-weight:bold}
+  .guia[open] > summary::after{content:"Ocultar ▴"}
+  .guia-titulo{font-weight:bold;color:var(--azul);font-size:16px}
+  .guia-sub{font-size:13px;color:var(--gris)}
+  .guia-cuerpo{padding:0 16px 16px;border-top:1px solid var(--borde)}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  .tab{border:1px solid var(--borde);background:#f4f6fb;color:var(--azul);border-radius:18px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+  .tab.activo{background:var(--azul);color:#fff;border-color:var(--azul);font-weight:bold}
+  .tabpanel h4{color:var(--azul);margin:14px 0 4px}
+  .tabpanel p,.tabpanel li{font-size:14px}
+  .tabla-scroll{overflow-x:auto}
+  .tabla-guia{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}
+  .tabla-guia th,.tabla-guia td{border:1px solid var(--borde);padding:7px 9px;text-align:left;vertical-align:top}
+  .tabla-guia th{background:#eef2f9;color:var(--azul)}
+  .tabla-guia tr.destacada td{background:#f3f7ff}
+  .np{font-size:20px;font-weight:bold;text-align:center !important;width:56px;color:#fff}
+  .n0{background:#b3261e}.n1{background:#c77700}.n2{background:#2e7d32}.n3{background:#1F3864}
+  .nota-guia{background:#f4f6fb;border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0}
+  .mini{font-size:12px;color:var(--gris)}
+  .sub-guia{margin-top:10px;border:1px solid var(--borde);border-radius:8px;padding:8px 12px}
+  .sub-guia > summary{cursor:pointer;font-weight:bold;color:var(--azul);font-size:14px}
+  .ref-item{border-top:1px dashed var(--borde);padding:8px 0;font-size:13.5px}
+  .ref-item:first-child{border-top:none}
+  .ref-item h5{margin:0 0 4px;color:var(--azul);font-size:14px}
+  .ref-item ul{margin:2px 0 4px 18px;padding:0}
+  .practicas li{margin-bottom:6px}
+
+  /* ====== Reporte de impresión ====== */
+  #reporte{display:none}
+  @media print{
+    body{background:#fff;font-size:11pt}
+    .app{display:none !important}
+    #reporte{display:block;padding-bottom:36pt}
+    @page{margin:14mm 14mm 20mm}
+  }
+  #reporte .membrete{text-align:center;border-bottom:3px solid var(--azul);padding-bottom:8px;margin-bottom:14px}
+  #reporte .membrete h1{font-size:19pt;margin:0}
+  #reporte .membrete p{margin:3px 0 0;font-size:9.5pt;color:#333}
+  #reporte h2{font-size:13pt;border-bottom:1px solid var(--borde);padding-bottom:3px;margin:16px 0 8px}
+  #reporte table{width:100%;border-collapse:collapse;font-size:8.5pt;line-height:1.3}
+  #reporte th,#reporte td{border:1px solid #9aa7bd;padding:4px 6px;text-align:left;vertical-align:top}
+  #reporte .bloque-final{break-inside:avoid;page-break-inside:avoid}
+  #reporte .multilinea{white-space:pre-wrap}
+  #reporte th{background:#e8edf6;color:var(--azul)}
+  #reporte .ident-table td{width:25%}
+  #reporte .punt{text-align:center;font-weight:bold;font-size:12pt;width:46px}
+  #reporte ul{margin:0;padding-left:0;list-style:none}
+  #reporte li{margin:0 0 1px}
+  #reporte li.c{color:#1b5e20}
+  #reporte li.f{color:#8c1d18}
+  #reporte .tot-box{display:flex;gap:24px;align-items:center;margin:8px 0;flex-wrap:wrap}
+  #reporte .tot-box .n{font-size:22pt;font-weight:bold;color:var(--azul)}
+  #reporte .res-ap{color:var(--ok);font-size:14pt;font-weight:bold}
+  #reporte .res-no{color:var(--mal);font-size:14pt;font-weight:bold}
+  #reporte .nota-manual{font-size:8.5pt;color:#7a4e00}
+  #reporte .firma-linea{margin-top:30pt;border-top:1px solid #000;width:60%;padding-top:4px;font-size:10pt}
+  #reporte .pie{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:8.5pt;color:var(--azul);border-top:1px solid var(--borde);padding-top:3px;background:#fff}
+  #reporte .item-row{page-break-inside:avoid}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><strong>CTRS-R</strong> · Clínica de Salud Mental Minerva</div>
+      <div class="live">
+        <span id="liveTotal">Total: — / 33</span>
+        <div class="minibar"><div id="miniFill"></div></div>
+        <span id="liveCount">0/11 ítems</span>
+        <span class="badge" id="liveResult">Pendiente</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="margin:14px 0 6px">
+      <h1 style="font-size:22px;margin:0">Escala de Calificación de la Terapia Cognitiva – Revisada (CTRS-R)</h1>
+      <p style="color:var(--gris);margin:4px 0 12px">Formato de evaluación para sesiones de terapia · Uso interno para formación</p>
+    </div>
+    <details class="guia" id="guia">
+      <summary>
+        <span class="guia-titulo">📖 Guía para el evaluador</span>
+        <span class="guia-sub">Qué significa cada puntaje · estándares internacionales · origen de la escala · buenas prácticas</span>
+      </summary>
+      <div class="guia-cuerpo">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab activo" data-tab="puntajes">Qué significa cada puntaje</button>
+          <button type="button" class="tab" data-tab="estandares">Estándares internacionales</button>
+          <button type="button" class="tab" data-tab="origen">Origen de la escala</button>
+          <button type="button" class="tab" data-tab="practicas">Buenas prácticas</button>
+        </div>
+
+        <!-- ===== Pestaña 1 ===== -->
+        <div class="tabpanel" data-panel="puntajes">
+          <p>Cada uno de los 11 ítems se califica de <b>0 a 3</b> según <b>conductas observables</b> en la grabación, no según la intención del terapeuta ni la impresión general de la sesión.</p>
+          <table class="tabla-guia">
+            <thead><tr><th>Puntaje</th><th>Qué significa</th><th>Cómo se ve en la sesión</th><th>Ejemplo (ítem 1, Agenda)</th></tr></thead>
+            <tbody>
+              <tr><td class="np n0">0</td><td><b>Ausente</b></td><td>No se observa ninguno de los criterios esenciales, o la conducta fue contraproducente.</td><td>Entra directo a hablar de lo que trae el cliente: sin puente, sin chequeo de ánimo, sin acordar temas.</td></tr>
+              <tr><td class="np n1">1</td><td><b>Parcial o inconsistente</b></td><td>Cumple algunos criterios pero no todos. Lo intenta o lo hace a medias.</td><td>Pregunta cómo estuvo la semana y fija un tema, pero no revisa el Plan de Acción ni hace chequeo de ánimo.</td></tr>
+              <tr><td class="np n2">2</td><td><b>Competente</b> (nivel esperado)</td><td>Cumple <b>todos</b> los criterios esenciales del ítem. Es el estándar mínimo por ítem.</td><td>Hace puente, identifica eventos, revisa el Plan de Acción, chequea el ánimo y acuerda metas concretas.</td></tr>
+              <tr><td class="np n3">3</td><td><b>Competencia avanzada</b></td><td>Cumple todo lo del 2 <b>y además</b> todas las conductas «MÁS…»: lo hace con fluidez, durante toda la sesión y adaptado al cliente.</td><td>Además, prioriza los temas importantes para el cliente y sigue la agenda toda la sesión, salvo desviaciones habladas abiertamente.</td></tr>
+            </tbody>
+          </table>
+          <div class="nota-guia">
+            <b>Cómo leer el total (0–33):</b> un total de <b>22</b> equivale a un promedio de 2 por ítem, es decir, a «competente» en promedio. <b>Por debajo de 22</b>, el terapeuta todavía no alcanza el nivel de competencia esperado. <b>33</b> significa todos los ítems en 3.
+          </div>
+          <p class="nota-guia">En los ítems <b>3 (Comprensión)</b> y <b>8 (Foco en cogniciones y conductas clave)</b> no hay preguntas de Sí/No: se elige directamente el nivel 0, 1 o 2 según su descripción, y el 3 se alcanza con las casillas «MÁS…».</p>
+          <details class="sub-guia">
+            <summary>Ver qué pide cada ítem para el 2 y para el 3</summary>
+            <div id="refItems"></div>
+          </details>
+        </div>
+
+        <!-- ===== Pestaña 2 ===== -->
+        <div class="tabpanel" data-panel="estandares" hidden>
+          <p>Hay tres versiones de la escala que se usan en el mundo. <b>Los puntajes no son intercambiables entre versiones</b>: un 22 en esta escala no equivale a un 22 en las otras.</p>
+          <div class="tabla-scroll">
+          <table class="tabla-guia">
+            <thead><tr><th>Escala</th><th>Origen</th><th>Ítems y rango</th><th>Punto de corte de competencia</th></tr></thead>
+            <tbody>
+              <tr class="destacada"><td><b>CTRS-R</b><br><span class="mini">(la que usa esta app)</span></td><td>Beck Institute, EE. UU., 2022</td><td>11 ítems de 0 a 3<br>Total 0–33</td><td><b>≥ 22</b> (promedio de 2 por ítem)</td></tr>
+              <tr><td><b>CTRS / CTS</b> original</td><td>Young y Beck, 1980</td><td>11 ítems de 0 a 6<br>Total 0–66</td><td><b>≥ 40</b>, el estándar más citado en investigación (Shaw et al., 1999). El Beck Institute pedía 44 o 50 en sus niveles de certificación anteriores.</td></tr>
+              <tr><td><b>CTS-R</b></td><td>Blackburn et al., Reino Unido, 2001</td><td>12 ítems de 0 a 6<br>Total 0–72</td><td><b>≥ 36</b> (promedio de 3 por ítem), estándar del Newcastle Cognitive Therapy Centre, muy usado en la formación en el Reino Unido.</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <h4>Cómo aplica hoy el Beck Institute el corte de 22</h4>
+          <ul>
+            <li><b>Certificación en TCC:</b> cada grabación que se envía debe obtener <b>22 o más</b>.</li>
+            <li><b>Supervisión individual o grupal:</b> para aprobar, al menos <b>3 grabaciones</b> deben obtener 22 o más.</li>
+          </ul>
+          <h4>Sobre la regla «ningún ítem en 0»</h4>
+          <p>Es un <b>criterio interno de la clínica</b>, activado por defecto en esta app y desactivable en el panel de resultados. Sirve para que un total alto no oculte una omisión importante, por ejemplo no hacer Plan de Acción. Los requisitos públicos del Beck Institute citados arriba se expresan solo con el total (≥ 22).</p>
+          <p class="mini">No confundas la <b>CTS-R</b> británica con la <b>CTRS-R</b> del Beck Institute: tienen nombres casi iguales pero son instrumentos distintos.</p>
+        </div>
+
+        <!-- ===== Pestaña 3 ===== -->
+        <div class="tabpanel" data-panel="origen" hidden>
+          <p>La <b>Escala de Calificación de la Terapia Cognitiva</b> (<i>Cognitive Therapy Rating Scale</i>, CTRS) la crearon en <b>1980 Jeffrey Young y Aaron T. Beck</b>, el fundador de la terapia cognitiva. Su propósito era contar con una forma estandarizada de evaluar, a partir de una sesión real grabada, <b>qué tan bien</b> aplica un terapeuta la terapia cognitiva.</p>
+          <p>Mide <b>competencia</b> (qué tan bien se hizo) y no solo <b>adherencia</b> (si se hizo). Se convirtió en el instrumento de referencia en ensayos clínicos, como el estudio colaborativo sobre el tratamiento de la depresión del NIMH (TDCRP), y en la formación y certificación de terapeutas cognitivo-conductuales.</p>
+          <p>La versión original pedía calificar cada ítem de 0 a 6 con descripciones amplias, lo que dejaba mucho al criterio del evaluador. Una crítica constante en la literatura es la <b>baja coincidencia entre evaluadores</b>: dos jueces podían dar puntajes distintos a la misma sesión.</p>
+          <p>En <b>2022</b> el Beck Institute publicó la <b>CTRS-R</b> (revisada). Conserva los mismos 11 dominios, aunque la antigua «Tarea» ahora se llama <b>Plan de Acción</b>. El cambio principal es que cada nivel se define con <b>criterios conductuales concretos</b>, preguntas de Sí/No sobre conductas que se pueden señalar en la grabación, y la escala se reduce a 0–3. Así el puntaje depende menos de la impresión global y más de lo que se observa. Hoy es la escala que el Beck Institute usa en su supervisión y su certificación.</p>
+          <p class="mini">Traducción al español de la Cognitive Therapy Rating Scale-Revised, © 2022 A. Miller c/o Beck Institute for Cognitive Behavior Therapy. Uso interno para formación.</p>
+        </div>
+
+        <!-- ===== Pestaña 4 ===== -->
+        <div class="tabpanel" data-panel="practicas" hidden>
+          <ol class="practicas">
+            <li><b>Escucha la sesión completa</b> antes de cerrar los puntajes. Muchos ítems (ritmo, colaboración, retroalimentación) se juzgan «a lo largo de toda la sesión».</li>
+            <li><b>Anota el minuto y la frase textual</b> de cada conducta. Es la evidencia de tu calificación y la base de la retroalimentación.</li>
+            <li><b>Califica lo observable,</b> no la intención ni lo que el terapeuta «seguramente hizo» fuera de la grabación. Si no puedes señalar la conducta, ese criterio va en No.</li>
+            <li><b>Califica cada ítem por separado.</b> Una buena alianza no debe subir el puntaje de la técnica, ni al revés (efecto halo).</li>
+            <li><b>Usa el ajuste manual solo como excepción,</b> con una justificación concreta que otro evaluador pueda revisar.</li>
+            <li><b>Retroalimenta en formato «hizo bien / le faltó para el siguiente nivel».</b> El siguiente nivel lo dicen los criterios en No o las casillas «MÁS…» sin marcar.</li>
+            <li><b>Calibren entre evaluadores.</b> De vez en cuando, que dos personas califiquen la misma grabación y comparen. Si difieren por más de 1 punto en un ítem, conviene discutir ese ítem hasta acordar el criterio.</li>
+          </ol>
+        </div>
+      </div>
+    </details>
+
+    <p id="draftNote" class="draft-note" hidden>📝 Se restauró automáticamente el borrador guardado en este navegador.</p>
+
+    <section class="card">
+      <h2>Datos de identificación</h2>
+      <div class="grid-ident">
+        <div class="campo"><label for="f-terapeuta">Terapeuta</label><input id="f-terapeuta" data-ident="terapeuta" type="text"></div>
+        <div class="campo"><label for="f-evaluador">Evaluador</label><input id="f-evaluador" data-ident="evaluador" type="text"></div>
+        <div class="campo"><label for="f-cliente">Cliente (ID, no nombre)</label><input id="f-cliente" data-ident="cliente" type="text"></div>
+        <div class="campo"><label for="f-sesion">Sesión #</label><input id="f-sesion" data-ident="sesion" type="text"></div>
+        <div class="campo"><label for="f-fecha">Fecha de evaluación</label><input id="f-fecha" data-ident="fecha" type="date"></div>
+        <div class="campo"><label for="f-duracion">Duración de la sesión (minutos)</label><input id="f-duracion" data-ident="duracion" type="number" min="0" max="300" step="1"></div>
+        <div class="campo"><label for="f-formato">Formato</label>
+          <select id="f-formato" data-ident="formato">
+            <option value="">— Seleccionar —</option>
+            <option>Video</option><option>Audio</option><option>Transcripción</option><option>Observación en vivo</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div id="items"></div>
+
+    <section class="card" id="resultados">
+      <h2>Resultados</h2>
+      <div class="res-grid">
+        <div>
+          <div>Total: <span class="total-big" id="resTotal">—</span> <span style="color:var(--gris)">/ 33</span></div>
+          <div class="progress"><div id="resProg"></div></div>
+          <div id="resFaltan" style="font-size:13px;color:var(--gris)"></div>
+          <div style="margin-top:10px"><span class="resultado-txt pendiente" id="resTexto">Pendiente</span></div>
+          <div class="motivos" id="resMotivos"></div>
+          <div class="config-row">
+            <label><input type="checkbox" id="cfgSinCeros" checked> Exigir que ningún ítem tenga 0 para aprobar</label>
+            <div style="font-size:12px;color:var(--gris)">Criterio de aprobación: total ≥ 22 puntos.</div>
+          </div>
+          <div class="aviso" id="aviso6" hidden></div>
+        </div>
+        <div>
+          <div class="chart-wrap" id="chart"></div>
+          <div class="prioridades" id="prioridades"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px" class="campo">
+        <label for="f-fortalezas">Fortalezas principales</label>
+        <textarea id="f-fortalezas" data-final="fortalezas" rows="3"></textarea>
+      </div>
+      <div class="campo" style="margin-top:10px">
+        <label for="f-metas">Metas concretas para la próxima sesión</label>
+        <textarea id="f-metas" data-final="metas" rows="3"></textarea>
+      </div>
+      <div class="campo" style="margin-top:10px;max-width:420px">
+        <label for="f-firma">Firma / nombre del evaluador</label>
+        <input id="f-firma" data-final="firma" type="text">
+      </div>
+
+      <div class="botones">
+        <button class="btn" id="btnImprimir">🖨️ Imprimir / Guardar como PDF</button>
+        <button class="btn sec" id="btnJson">⬇️ Descargar JSON</button>
+        <button class="btn sec" id="btnCargar">⬆️ Cargar JSON</button>
+        <input type="file" id="fileJson" accept=".json,application/json" hidden>
+        <button class="btn sec" id="btnCsv">📊 Exportar CSV</button>
+        <button class="btn peligro" id="btnNueva">🗑️ Nueva evaluación</button>
+      </div>
+    </section>
+
+    <footer class="credits">Traducción al español de la Cognitive Therapy Rating Scale-Revised, © 2022 A. Miller c/o Beck Institute for Cognitive Behavior Therapy. Uso interno para formación.</footer>
+  </main>
+</div>
+
+<div id="reporte"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   DATOS DE LOS ÍTEMS — edita aquí los textos sin tocar la lógica.
+   tipo: "conteo"  → criterios Sí/No  (0 ninguno, 1 algunos, 2 todos, 3 todos + MÁS)
+   tipo: "niveles" → radios 0/1/2 en `niveles`; el 3 se logra con las casillas `extras`
+   auto: "40-60" / "45-55" → se marca solo según la duración capturada (ítem 6)
+   ============================================================ */
+const ITEMS = [
+  { id:1, titulo:"Agenda", intro:"El terapeuta…", tipo:"conteo",
+    criterios:[
+      {t:"¿Hizo la transición (puente) con la sesión anterior?"},
+      {t:"¿Identificó eventos significativos (positivos y/o negativos) desde la sesión anterior?"},
+      {t:"¿Revisó el Plan de Acción? (la revisión completa puede hacerse como parte de la agenda)"},
+      {t:"¿Hizo un chequeo del estado de ánimo?"},
+      {t:"¿Identificó metas o problemas específicos para trabajar en la sesión?"}
+    ],
+    extras:[
+      {t:"Se aseguró de que todos los temas importantes para el cliente se abordaran y priorizaran."},
+      {t:"Siguió la agenda durante toda la sesión, salvo que se hablara abiertamente de desviarse de ella."}
+    ]},
+  { id:2, titulo:"Retroalimentación", intro:"El terapeuta…", tipo:"conteo",
+    criterios:[
+      {t:"¿Indagó la reacción del cliente a la sesión, al terapeuta o al proceso terapéutico?"},
+      {t:"¿Se aseguró de que el cliente entendiera y estuviera de acuerdo con el plan de tratamiento?"},
+      {t:"¿Respondió adecuadamente a la retroalimentación?"}
+    ],
+    extras:[
+      {t:"Pidió retroalimentación de manera fluida a lo largo de toda la sesión (agenda, transiciones, uso de técnicas y/o elaboración del Plan de Acción)."}
+    ]},
+  { id:3, titulo:"Comprensión", intro:"Elige el nivel que mejor describe la sesión:", tipo:"niveles",
+    niveles:[
+      "No demostró que escuchó y comprendió el contenido de lo que expresó el cliente (repitiendo, resumiendo, etc.).",
+      "Escuchó y reflejó de manera inconsistente lo que dijo el cliente.",
+      "Escuchó y reflejó lo que dijo el cliente durante toda la sesión."
+    ],
+    extras:[
+      {t:"Demostró que reconocía y comprendía el estado emocional del cliente mediante validación, reflejo y empatía."},
+      {t:"Habló del estado emocional del cliente en el contexto de la conceptualización."},
+      {t:"Esa comprensión emocional se transmitió con una combinación de palabras, expresiones, gestos, tono y lenguaje corporal a lo largo de la sesión."}
+    ]},
+  { id:4, titulo:"Efectividad interpersonal", intro:"A lo largo de la sesión, el terapeuta…", tipo:"conteo",
+    criterios:[
+      {t:"¿Demostró interés por el cliente y lo ayudó a alcanzar sus metas?"},
+      {t:"¿Dio reforzamiento positivo a las acciones del cliente (p. ej., completar los Planes de Acción)?"},
+      {t:"¿Mantuvo una conducta profesional y ética?"}
+    ],
+    extras:[
+      {t:"Con palabras, gestos y expresiones mostró calidez, autenticidad y aceptación incondicional (ausencia de juicio), haciendo comentarios positivos sobre el carácter o las cualidades del cliente (p. ej., fortaleza, determinación, cuidado, visión, valores, integridad)."}
+    ]},
+  { id:5, titulo:"Colaboración", intro:"El terapeuta…", tipo:"conteo",
+    criterios:[
+      {t:"¿Pidió la opinión o el acuerdo del cliente al establecer la agenda y respondió adecuadamente a lo que aportó?"},
+      {t:"¿Pidió la opinión o el acuerdo del cliente al elegir o usar técnicas de TCC y respondió adecuadamente?"},
+      {t:"¿Pidió la opinión o el acuerdo del cliente al definir el Plan de Acción entre sesiones y respondió adecuadamente?"}
+    ],
+    extras:[
+      {t:"A lo largo de la sesión se esforzó de manera constante por invitar la participación o el acuerdo del cliente en cada decisión importante, y respondió adecuadamente."},
+      {t:"La colaboración produjo una dirección de la sesión aceptable para ambos."}
+    ]},
+  { id:6, titulo:"Ritmo y uso eficiente del tiempo", intro:"El terapeuta…", tipo:"conteo",
+    criterios:[
+      {t:"¿Asignó el tiempo apropiado a cada segmento: transición y agenda; intervención(es); retroalimentación y planeación de acciones?"},
+      {t:"¿Terminó la sesión en 40 a 60 minutos?", auto:"40-60"}
+    ],
+    extras:[
+      {t:"Marcó un ritmo que permitió que la conversación pasara con fluidez por cada segmento."},
+      {t:"Cuando fue necesario, intentó de forma adecuada limitar la conversación periférica o improductiva."},
+      {t:"La sesión duró entre 45 y 55 minutos.", auto:"45-55"}
+    ]},
+  { id:7, titulo:"Descubrimiento guiado", intro:"El terapeuta…", tipo:"conteo",
+    criterios:[
+      {t:"¿Diseñó y condujo la sesión para ayudar al cliente a lograr un cambio cognitivo respecto a los temas de la agenda?"},
+      {t:"A lo largo de la sesión, ¿evitó mostrar sesgo y evitó usar instrucciones, argumentos o coerción para que el cliente “viera” las cosas como el terapeuta cree que debería verlas?"},
+      {t:"¿Evaluó el cambio cognitivo después de una intervención?"}
+    ],
+    extras:[
+      {t:"Usó con habilidad el proceso de descubrimiento para que el cliente llegara a sus propias conclusiones."},
+      {t:"Evaluó el impacto potencial del cambio cognitivo en las emociones y conductas del cliente."}
+    ]},
+  { id:8, titulo:"Foco en cogniciones y conductas clave", intro:"Elige el nivel que mejor describe la sesión:", tipo:"niveles",
+    niveles:[
+      "No se enfocó en ningún tema en particular durante la sesión.",
+      "Se enfocó en un tema no relacionado con la agenda, o no logró obtener cogniciones, imágenes, sensaciones, emociones, conductas y/o significados específicos relacionados con la agenda.",
+      "Se enfocó en cogniciones, imágenes, sensaciones, emociones, conductas y/o significados específicos sobre las aspiraciones o desafíos asociados con los temas de la agenda."
+    ],
+    extras:[
+      {t:"Esos elementos fueron los más relevantes, con mayor potencial de impacto positivo en las aspiraciones o desafíos del cliente relacionados con la agenda."}
+    ]},
+  { id:9, titulo:"Estrategia de cambio", intro:"El terapeuta…", tipo:"conteo",
+    criterios:[
+      {t:"¿Habló con el cliente de técnicas basadas en evidencia (TCC) como parte de una estrategia general de cambio?"},
+      {t:"¿Eligió y usó al menos una técnica basada en evidencia, identificable y apropiada para el tema de la agenda que se trabajaba?"}
+    ],
+    extras:[
+      {t:"Explicó la justificación (el porqué) de la técnica."},
+      {t:"Ofreció otras opciones (si aplicaba)."},
+      {t:"Obtuvo el acuerdo del cliente para participar en el uso de las técnicas."}
+    ]},
+  { id:10, titulo:"Aplicación de la técnica de TCC", intro:"El terapeuta…", tipo:"conteo", campoTecnicas:true,
+    criterios:[
+      {t:"¿Aplicó una técnica de TCC con suficiente habilidad como para que fuera reconocible?"},
+      {t:"¿Aplicó la técnica de manera que probablemente facilitaría el cambio en un cliente motivado?"}
+    ],
+    extras:[
+      {t:"Demostró buena familiaridad con la técnica."},
+      {t:"Se mostró cómodo al aplicarla."},
+      {t:"La aplicó de manera técnicamente correcta (tal como se describe en la literatura)."}
+    ]},
+  { id:11, titulo:"Plan de Acción", intro:"El terapeuta…", tipo:"conteo",
+    criterios:[
+      {t:"¿Revisó el Plan de Acción de la sesión anterior?"},
+      {t:"¿Pidió la opinión o el acuerdo del cliente, o incorporó las ideas que el cliente ofreció espontáneamente, al elaborar el nuevo Plan de Acción?"},
+      {t:"¿Elaboró un Plan de Acción basado en el trabajo de la sesión (o continuado de una anterior) que, de completarse, respondería una pregunta o ayudaría al cliente a afrontar mejor, desarrollar una nueva habilidad o mejorar sus relaciones?"}
+    ],
+    extras:[
+      {t:"Se aseguró de que el cliente supiera qué hacer y pudiera hacerlo, y se especificó cuándo, dónde, con qué frecuencia y por cuánto tiempo."},
+      {t:"Evaluó la probabilidad razonable de que el cliente lo completara."},
+      {t:"Abordó cualquier dificultad u obstáculo que pudiera reducir esa probabilidad."}
+    ]}
+];
+
+const DESC_CONTEO = {
+  0:"Ningún criterio cumplido.",
+  1:"Cumple algunos criterios, pero no todos.",
+  2:"Cumple todos los criterios.",
+  3:"Cumple todos los criterios y todas las casillas «MÁS…»."
+};
+const LS_KEY = "ctrsr_borrador_v1";
+const APROBACION = 22;
+
+/* ================= Estado ================= */
+function estadoInicial(){
+  const items = {};
+  ITEMS.forEach(it=>{
+    items[it.id] = {
+      resp: it.tipo==="conteo" ? it.criterios.map(()=>null) : [],
+      nivel: null,
+      extras: it.extras.map(()=>false),
+      manualOn:false, manual:null, justif:"",
+      retro:"", tecnicas:""
+    };
+  });
+  return {
+    version:1,
+    ident:{terapeuta:"",evaluador:"",cliente:"",sesion:"",fecha:hoyISO(),duracion:"",formato:""},
+    items,
+    config:{sinCeros:true},
+    finales:{fortalezas:"",metas:"",firma:""}
+  };
+}
+function hoyISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+let state = estadoInicial();
+
+/* ================= Cálculo de puntajes ================= */
+// Puntaje "base" sin extras: null si está incompleto; 0/1/2 si se puede calcular.
+function base(it, st){
+  if (it.tipo==="niveles") return st.nivel;
+  if (st.resp.some(r=>r===null)) return null;
+  const si = st.resp.filter(Boolean).length;
+  if (si===0) return 0;
+  return si===st.resp.length ? 2 : 1;
+}
+function extrasHabilitados(it, st){ return base(it, st)===2; }
+function sugerido(it, st){
+  const b = base(it, st);
+  if (b===null || b===undefined) return null;
+  if (b===2 && it.extras.length && st.extras.every(Boolean)) return 3;
+  return b;
+}
+function puntajeFinal(it, st){
+  if (st.manualOn && st.manual!==null && st.manual!==undefined) return st.manual;
+  return sugerido(it, st);
+}
+function descripcionNivel(it, p){
+  if (p===null) return "Sin calificar: responde todos los criterios.";
+  if (it.tipo==="niveles"){
+    return p===3 ? "Nivel 2 cumplido y todas las casillas «MÁS…» marcadas." : it.niveles[p];
+  }
+  return DESC_CONTEO[p];
+}
+function duracionNum(){ const d=parseFloat(state.ident.duracion); return isNaN(d)?null:d; }
+
+/* ================= Render inicial de ítems ================= */
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function renderItems(){
+  const cont = document.getElementById("items");
+  cont.innerHTML = ITEMS.map(it=>{
+    let cuerpo = "";
+    if (it.tipo==="conteo"){
+      cuerpo += '<div class="criterios">' + it.criterios.map((c,i)=>`
+        <div class="crit-row">
+          <div class="crit-text">${esc(c.t)}${c.auto?'<span class="auto-note">⚙ Se marca automáticamente según la duración capturada (puedes corregirlo).</span>':''}</div>
+          <div class="tgl-group" role="group" aria-label="Sí o No">
+            <button type="button" class="tgl" data-item="${it.id}" data-crit="${i}" data-val="1">Sí</button>
+            <button type="button" class="tgl" data-item="${it.id}" data-crit="${i}" data-val="0">No</button>
+          </div>
+        </div>`).join("") + "</div>";
+    } else {
+      cuerpo += '<div class="niveles">' + it.niveles.map((n,v)=>`
+        <label class="nivel-row" data-item="${it.id}" data-nivel="${v}">
+          <input type="radio" name="nivel-${it.id}" value="${v}"> <b>${v}</b> — ${esc(n)}
+        </label>`).join("") + "</div>";
+    }
+    cuerpo += `
+      <div class="extras" id="extras-${it.id}">
+        <div class="extras-title">MÁS… para alcanzar el 3</div>
+        <div class="extras-hint" id="extras-hint-${it.id}"></div>
+        ${it.extras.map((e,i)=>`
+          <label><input type="checkbox" data-item="${it.id}" data-extra="${i}"> ${esc(e.t)}${e.auto?' <span class="auto-note" style="display:inline">⚙ automático según la duración</span>':''}</label>`).join("")}
+      </div>
+      <div class="sugerido" id="sug-${it.id}">Puntaje sugerido: <b>—</b></div>
+      <div class="manual-box" id="manual-${it.id}">
+        <label><input type="checkbox" data-item="${it.id}" data-rol="manualOn"> Ajustar manualmente el puntaje</label>
+        <div class="manual-controls">
+          Puntaje manual:
+          <select data-item="${it.id}" data-rol="manualSel">
+            <option value="">—</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+          </select>
+          <div style="margin-top:8px">
+            <label style="font-weight:bold;font-size:13px">Justificación del ajuste <span class="justif-req" id="justifReq-${it.id}">(obligatoria)</span></label>
+            <textarea rows="2" data-item="${it.id}" data-rol="justif" placeholder="Explica brevemente por qué ajustas el puntaje sugerido."></textarea>
+          </div>
+        </div>
+      </div>
+      ${it.campoTecnicas?`
+      <div class="retro-box">
+        <label for="tec-${it.id}">Técnica(s) aplicada(s) <span style="font-weight:normal;color:var(--gris)">(opcional)</span></label>
+        <input type="text" id="tec-${it.id}" data-item="${it.id}" data-rol="tecnicas" style="width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;font:inherit">
+      </div>`:""}
+      <div class="retro-box">
+        <label for="retro-${it.id}">Retroalimentación / conducta observada</label>
+        <textarea id="retro-${it.id}" rows="3" data-item="${it.id}" data-rol="retro" placeholder="Ejemplo concreto de la sesión (minuto o frase), qué hizo bien y qué le faltó para el siguiente nivel"></textarea>
+      </div>
+      ${it.id===6?'<div class="aviso" id="avisoItem6" hidden></div>':''}
+    `;
+    return `
+      <section class="card item-card" id="item-${it.id}">
+        <div class="item-head">
+          <span class="item-num">${it.id}</span>
+          <h2>${esc(it.titulo)}</h2>
+          <span class="score-pill" id="pill-${it.id}">—</span>
+        </div>
+        <p class="intro">${esc(it.intro)}</p>
+        ${cuerpo}
+      </section>`;
+  }).join("");
+}
+
+/* ================= Sincronizar DOM con el estado ================= */
+function syncItem(id){
+  const it = ITEMS.find(x=>x.id===id), st = state.items[id];
+  const card = document.getElementById("item-"+id);
+  if (it.tipo==="conteo"){
+    card.querySelectorAll(".tgl").forEach(b=>{
+      const i=+b.dataset.crit, val=b.dataset.val==="1";
+      b.classList.toggle("on-si", st.resp[i]===true && val);
+      b.classList.toggle("on-no", st.resp[i]===false && !val);
+    });
+  } else {
+    card.querySelectorAll('input[type=radio]').forEach(r=>{ r.checked = (st.nivel!==null && +r.value===st.nivel); });
+    card.querySelectorAll(".nivel-row").forEach(row=>{ row.classList.toggle("sel", st.nivel!==null && +row.dataset.nivel===st.nivel); });
+  }
+  const habil = extrasHabilitados(it, st);
+  const exBox = document.getElementById("extras-"+id);
+  exBox.classList.toggle("deshabilitado", !habil);
+  document.getElementById("extras-hint-"+id).textContent = habil
+    ? "Marca las que se cumplieron para subir el puntaje a 3."
+    : (it.tipo==="niveles" ? "Se habilitan al elegir el nivel 2." : "Se habilitan cuando todos los criterios están en Sí.");
+  exBox.querySelectorAll('input[type=checkbox]').forEach(c=>{
+    const i=+c.dataset.extra; c.checked = st.extras[i]; c.disabled = !habil;
+  });
+
+  const sug = sugerido(it, st), fin = puntajeFinal(it, st);
+  document.getElementById("sug-"+id).innerHTML =
+    "Puntaje sugerido: <b>"+(sug===null?"—":sug)+"</b> — "+esc(descripcionNivel(it,sug)) +
+    (st.manualOn && st.manual!==null && st.manual!==sug ? ' <br><span style="color:#7a4e00;font-weight:bold">Ajustado manualmente a '+st.manual+'.</span>' : "");
+  const pill = document.getElementById("pill-"+id);
+  pill.textContent = fin===null ? "—" : fin;
+  pill.classList.toggle("manual", st.manualOn && st.manual!==null);
+
+  const mbox = document.getElementById("manual-"+id);
+  mbox.classList.toggle("activo", st.manualOn);
+  mbox.querySelector('[data-rol=manualOn]').checked = st.manualOn;
+  mbox.querySelector('[data-rol=manualSel]').value = st.manual===null?"":String(st.manual);
+  const justifEl = mbox.querySelector('[data-rol=justif]');
+  if (justifEl.value !== st.justif) justifEl.value = st.justif;
+  document.getElementById("justifReq-"+id).style.display =
+    (st.manualOn && st.manual!==null && !st.justif.trim()) ? "inline" : "none";
+
+  const retroEl = card.querySelector('[data-rol=retro]');
+  if (retroEl.value !== st.retro) retroEl.value = st.retro;
+  if (it.campoTecnicas){
+    const tecEl = card.querySelector('[data-rol=tecnicas]');
+    if (tecEl.value !== st.tecnicas) tecEl.value = st.tecnicas;
+  }
+  if (id===6) avisoItem6();
+}
+function syncIdentFinales(){
+  document.querySelectorAll("[data-ident]").forEach(el=>{ el.value = state.ident[el.dataset.ident] ?? ""; });
+  document.querySelectorAll("[data-final]").forEach(el=>{ el.value = state.finales[el.dataset.final] ?? ""; });
+  document.getElementById("cfgSinCeros").checked = !!state.config.sinCeros;
+}
+function syncTodo(){ syncIdentFinales(); ITEMS.forEach(it=>syncItem(it.id)); actualizarResultados(); }
+
+/* ================= Aviso del ítem 6 ================= */
+function avisoItem6(){
+  const st = state.items[6], d = duracionNum();
+  const marcado = st.resp[1]===true || (st.manualOn && st.manual>=2);
+  const fuera = (d===null || d<40 || d>60);
+  const el = document.getElementById("avisoItem6");
+  const el2 = document.getElementById("aviso6");
+  let msg = "";
+  if (marcado && fuera){
+    msg = "⚠ El ítem 6 indica que la sesión terminó en 40–60 minutos, pero la duración capturada ("+(d===null?"sin capturar":d+" min")+") está fuera de ese rango. Revisa la duración o el criterio.";
+  }
+  if (el){ el.hidden = !msg; el.textContent = msg; }
+  if (el2){ el2.hidden = !msg; el2.textContent = msg; }
+}
+
+/* ================= Automatización por duración (ítem 6) ================= */
+function aplicarAutomaticos(){
+  const d = duracionNum(), st = state.items[6], it6 = ITEMS.find(x=>x.id===6);
+  it6.criterios.forEach((c,i)=>{ if(c.auto==="40-60") st.resp[i] = (d===null ? null : (d>=40 && d<=60)); });
+  it6.extras.forEach((e,i)=>{ if(e.auto==="45-55") st.extras[i] = (d!==null && d>=45 && d<=55); });
+}
+
+/* ================= Resultados ================= */
+function resumen(){
+  let total=0, calificados=0, ceros=[], puntajes={};
+  ITEMS.forEach(it=>{
+    const p = puntajeFinal(it, state.items[it.id]);
+    puntajes[it.id]=p;
+    if (p!==null){ total+=p; calificados++; if(p===0) ceros.push(it); }
+  });
+  const completo = calificados===ITEMS.length;
+  let resultado="Pendiente", motivos=[];
+  if (completo){
+    if (total>=APROBACION && (!state.config.sinCeros || ceros.length===0)) resultado="Aprobado";
+    else {
+      resultado="No aprobado";
+      if (total<APROBACION) motivos.push("El total ("+total+") es menor que "+APROBACION+" puntos.");
+      if (state.config.sinCeros && ceros.length) motivos.push("Hay ítems con puntaje 0 y la opción «Exigir que ningún ítem tenga 0» está activa: "+ceros.map(c=>c.id+". "+c.titulo).join("; ")+".");
+    }
+  }
+  return {total,calificados,completo,ceros,puntajes,resultado,motivos};
+}
+function prioridades(r){
+  const calif = ITEMS.filter(it=>r.puntajes[it.id]!==null && r.puntajes[it.id]<3)
+                     .sort((a,b)=>r.puntajes[a.id]-r.puntajes[b.id] || a.id-b.id);
+  return calif.slice(0,3);
+}
+function actualizarResultados(){
+  const r = resumen(), prios = prioridades(r), priosIds = prios.map(p=>p.id);
+  document.getElementById("liveTotal").textContent = "Total: "+(r.calificados? r.total : "—")+" / 33";
+  document.getElementById("liveCount").textContent = r.calificados+"/11 ítems";
+  document.getElementById("miniFill").style.width = (r.calificados/11*100)+"%";
+  const lb = document.getElementById("liveResult");
+  lb.textContent = r.resultado; lb.className = "badge "+(r.resultado==="Aprobado"?"aprobado":r.resultado==="No aprobado"?"noaprobado":"");
+
+  document.getElementById("resTotal").textContent = r.calificados? r.total : "—";
+  document.getElementById("resProg").style.width = (r.calificados/11*100)+"%";
+  document.getElementById("resFaltan").textContent = r.completo ? "Los 11 ítems están calificados." : "Faltan "+(11-r.calificados)+" ítems por calificar.";
+  const rt = document.getElementById("resTexto");
+  rt.textContent = r.resultado;
+  rt.className = "resultado-txt "+(r.resultado==="Aprobado"?"aprobado":r.resultado==="No aprobado"?"noaprobado":"pendiente");
+  document.getElementById("resMotivos").innerHTML = r.motivos.map(m=>"• "+esc(m)).join("<br>");
+
+  // Gráfica SVG de barras horizontales
+  const W=560, rowH=26, labX=205, maxW=W-labX-40;
+  let svg = '<svg viewBox="0 0 '+W+' '+(ITEMS.length*rowH+24)+'" width="100%" role="img" aria-label="Puntajes por ítem">';
+  [0,1,2,3].forEach(v=>{ const x=labX+v/3*maxW;
+    svg+='<line x1="'+x+'" y1="4" x2="'+x+'" y2="'+(ITEMS.length*rowH+4)+'" stroke="#dde4ef" stroke-width="1"/>' +
+         '<text x="'+x+'" y="'+(ITEMS.length*rowH+18)+'" font-size="10" fill="#6b7280" text-anchor="middle">'+v+'</text>'; });
+  ITEMS.forEach((it,i)=>{
+    const p=r.puntajes[it.id], y=i*rowH+8, prio=priosIds.includes(it.id);
+    let lbl = it.id+". "+it.titulo; if (lbl.length>30) lbl = lbl.slice(0,29)+"…";
+    svg+='<text x="'+(labX-8)+'" y="'+(y+11)+'" font-size="11" fill="'+(prio?'#b3261e':'#1c2430')+'" text-anchor="end"'+(prio?' font-weight="bold"':'')+'>'+esc(lbl)+'</text>';
+    if (p===null){
+      svg+='<text x="'+(labX+4)+'" y="'+(y+11)+'" font-size="11" fill="#9aa3b2">sin calificar</text>';
+    } else {
+      const w=Math.max(p/3*maxW,2);
+      svg+='<rect x="'+labX+'" y="'+y+'" width="'+w+'" height="14" rx="3" fill="'+(prio?'#c0504d':'#1F3864')+'"/>' +
+           '<text x="'+(labX+w+6)+'" y="'+(y+11)+'" font-size="11" font-weight="bold" fill="#1c2430">'+p+'</text>';
+    }
+  });
+  svg+="</svg>";
+  document.getElementById("chart").innerHTML = svg;
+
+  const pr = document.getElementById("prioridades");
+  pr.innerHTML = prios.length
+    ? "<b style='color:var(--azul)'>Prioridades de mejora:</b><br>"+prios.map(p=>"<span>"+p.id+". "+esc(p.titulo)+" ("+r.puntajes[p.id]+")</span>").join("")
+    : (r.completo ? "<b style='color:var(--ok)'>Sin prioridades de mejora: todos los ítems en 3. 🎉</b>" : "");
+  avisoItem6();
+}
+
+/* ================= Guardado automático (localStorage) ================= */
+let saveTimer=null;
+function guardar(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ /* almacenamiento no disponible */ } }, 250);
+}
+function cargarBorrador(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data && data.items){ aplicarEstado(data); return true; }
+  }catch(e){ /* ignorar borrador corrupto */ }
+  return false;
+}
+function aplicarEstado(data){
+  const nuevo = estadoInicial();
+  nuevo.ident = Object.assign(nuevo.ident, data.ident||{});
+  nuevo.config = Object.assign(nuevo.config, data.config||{});
+  nuevo.finales = Object.assign(nuevo.finales, data.finales||{});
+  ITEMS.forEach(it=>{
+    const s=(data.items||{})[it.id]; if(!s) return;
+    const d=nuevo.items[it.id];
+    if (it.tipo==="conteo" && Array.isArray(s.resp)) d.resp = it.criterios.map((_,i)=> s.resp[i]===true?true:(s.resp[i]===false?false:null));
+    if (it.tipo==="niveles") d.nivel = ([0,1,2].includes(s.nivel)? s.nivel : null);
+    if (Array.isArray(s.extras)) d.extras = it.extras.map((_,i)=> !!s.extras[i]);
+    d.manualOn = !!s.manualOn;
+    d.manual = ([0,1,2,3].includes(s.manual)? s.manual : null);
+    d.justif = String(s.justif||""); d.retro = String(s.retro||""); d.tecnicas = String(s.tecnicas||"");
+  });
+  state = nuevo;
+}
+
+/* ================= Validación ================= */
+function validar(){
+  for (const it of ITEMS){
+    const st=state.items[it.id];
+    if (puntajeFinal(it,st)===null) return {ok:false, id:it.id, msg:"Falta calificar el ítem "+it.id+" ("+it.titulo+"). Responde todos sus criterios o asigna un puntaje manual."};
+  }
+  for (const it of ITEMS){
+    const st=state.items[it.id];
+    if (st.manualOn && st.manual!==null && !st.justif.trim())
+      return {ok:false, id:it.id, msg:"El ítem "+it.id+" ("+it.titulo+") tiene un ajuste manual sin justificación. La justificación es obligatoria."};
+  }
+  return {ok:true};
+}
+function irAItem(id, msg){
+  const card = document.getElementById("item-"+id);
+  if (msg) alert(msg);
+  if (card){ card.scrollIntoView({behavior:"smooth", block:"start"}); card.classList.add("flash"); setTimeout(()=>card.classList.remove("flash"),2500); }
+}
+
+/* ================= Reporte de impresión ================= */
+function construirReporte(){
+  const r = resumen(), prios = prioridades(r), d = state.ident;
+  const filas = ITEMS.map(it=>{
+    const st=state.items[it.id], p=r.puntajes[it.id], sug=sugerido(it,st);
+    let detalle="";
+    if (it.tipo==="conteo"){
+      const c=[], f=[];
+      it.criterios.forEach((cr,i)=>{ (st.resp[i]===true?c:f).push(cr.t); });
+      if (extrasHabilitados(it,st)) it.extras.forEach((e,i)=>{ (st.extras[i]?c:f).push("MÁS: "+e.t); });
+      detalle = "<ul>"+c.map(x=>'<li class="c">✓ '+esc(x)+"</li>").join("")+f.map(x=>'<li class="f">✗ '+esc(x)+"</li>").join("")+"</ul>";
+    } else {
+      detalle = "<ul><li class='c'>Nivel "+st.nivel+": "+esc(it.niveles[st.nivel]||"")+"</li>";
+      if (extrasHabilitados(it,st)) it.extras.forEach((e,i)=>{ detalle += '<li class="'+(st.extras[i]?'c':'f')+'">'+(st.extras[i]?'✓':'✗')+' MÁS: '+esc(e.t)+"</li>"; });
+      detalle += "</ul>";
+    }
+    let notas = "";
+    if (it.campoTecnicas && st.tecnicas.trim()) notas += "<div><b>Técnica(s):</b> "+esc(st.tecnicas)+"</div>";
+    if (st.retro.trim()) notas += '<div class="multilinea">'+esc(st.retro)+"</div>";
+    if (!notas) notas = '<span style="color:#888">—</span>';
+    const manualNota = (st.manualOn && st.manual!==null)
+      ? '<div class="nota-manual">Ajuste manual (sugerido: '+(sug===null?"—":sug)+'). Justificación: '+esc(st.justif)+"</div>" : "";
+    return '<tr class="item-row"><td><b>'+it.id+". "+esc(it.titulo)+"</b>"+manualNota+'</td><td class="punt">'+p+"</td><td>"+detalle+"</td><td>"+notas+"</td></tr>";
+  }).join("");
+
+  const st6 = state.items[6], dur = duracionNum();
+  const aviso6 = (st6.resp[1]===true && (dur===null || dur<40 || dur>60))
+    ? '<p style="color:#8a6d1a"><b>Aviso:</b> el ítem 6 indica que la sesión terminó en 40–60 minutos, pero la duración capturada ('+(dur===null?"sin capturar":dur+" min")+') está fuera de ese rango.</p>' : "";
+
+  const val = validar();
+  const incompleto = val.ok ? "" :
+    '<div style="border:2px solid #b3261e;color:#b3261e;padding:6px 10px;margin-bottom:10px;font-weight:bold">BORRADOR — Evaluación incompleta. '+esc(val.msg)+'</div>';
+
+  document.getElementById("reporte").innerHTML = incompleto + `
+    <div class="membrete">
+      <h1>Clínica de Salud Mental Minerva</h1>
+      <p>14 Sur 2526, Col. Bella Vista · 3 Poniente 512 (planta alta), Col. Centro Histórico, Puebla · Tel. 221 417 0489</p>
+    </div>
+    <h2 style="text-align:center;border:none">Escala de Calificación de la Terapia Cognitiva – Revisada (CTRS-R)</h2>
+    <h2>Datos de identificación</h2>
+    <table class="ident-table">
+      <tr><td><b>Terapeuta:</b> ${esc(d.terapeuta)}</td><td><b>Evaluador:</b> ${esc(d.evaluador)}</td><td><b>Cliente (ID):</b> ${esc(d.cliente)}</td><td><b>Sesión #:</b> ${esc(d.sesion)}</td></tr>
+      <tr><td><b>Fecha:</b> ${esc(d.fecha)}</td><td><b>Duración:</b> ${esc(d.duracion)} min</td><td colspan="2"><b>Formato:</b> ${esc(d.formato)}</td></tr>
+    </table>
+    <h2>Calificación por ítem</h2>
+    <table>
+      <tr><th style="width:20%">Ítem</th><th>Punt.</th><th style="width:44%">Criterios cumplidos (✓) y faltantes (✗)</th><th>Retroalimentación / conducta observada</th></tr>
+      ${filas}
+    </table>
+    <h2>Resultado</h2>
+    <div class="tot-box">
+      <div>Total: <span class="n">${r.total}</span> / 33</div>
+      <div class="${r.resultado==="Aprobado"?"res-ap":"res-no"}">${r.resultado}</div>
+      <div style="font-size:9pt;color:#555">Criterio: ≥ ${APROBACION} puntos${state.config.sinCeros?" y ningún ítem en 0":""}.</div>
+    </div>
+    ${r.motivos.length?'<p style="color:#b3261e">'+r.motivos.map(esc).join("<br>")+"</p>":""}
+    ${aviso6}
+    <h2>Prioridades de mejora</h2>
+    <p>${prios.length?prios.map(p=>"<b>"+p.id+". "+esc(p.titulo)+"</b> ("+(r.puntajes[p.id]===null?"—":r.puntajes[p.id])+")").join(" · "):"Sin prioridades: todos los ítems en 3."}</p>
+    <div class="bloque-final">
+      <h2>Fortalezas principales</h2>
+      <p class="multilinea">${esc(state.finales.fortalezas)||"—"}</p>
+      <h2>Metas concretas para la próxima sesión</h2>
+      <p class="multilinea">${esc(state.finales.metas)||"—"}</p>
+      <div class="firma-linea">Firma / nombre del evaluador: ${esc(state.finales.firma)}</div>
+    </div>
+    <p style="font-size:7.5pt;color:#777;margin-top:10pt">Traducción al español de la Cognitive Therapy Rating Scale-Revised, © 2022 A. Miller c/o Beck Institute for Cognitive Behavior Therapy. Uso interno para formación.</p>
+    <div class="pie">Clínica de Salud Mental Minerva · CTRS-R</div>
+  `;
+}
+
+/* ================= Exportaciones ================= */
+function descargar(nombre, contenido, tipo){
+  const blob = new Blob([contenido], {type:tipo});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function nombreBase(){
+  const d=state.ident;
+  return "CTRS-R_"+(d.terapeuta||"terapeuta").replace(/\s+/g,"-")+"_sesion-"+(d.sesion||"X")+"_"+(d.fecha||hoyISO());
+}
+function exportJSON(){ descargar(nombreBase()+".json", JSON.stringify(state,null,2), "application/json"); }
+function exportCSV(){
+  const v = validar();
+  if (!v.ok){ irAItem(v.id, "Para exportar el CSV completa primero la evaluación.\n\n"+v.msg); return; }
+  const r = resumen(), d = state.ident;
+  const q = s => '"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+  const headers = ["Terapeuta","Evaluador","Cliente (ID)","Sesión","Fecha","Duración (min)","Formato"]
+    .concat(ITEMS.map(it=>"Ítem "+it.id+" "+it.titulo)).concat(["Total","Resultado"]);
+  const fila = [d.terapeuta,d.evaluador,d.cliente,d.sesion,d.fecha,d.duracion,d.formato]
+    .concat(ITEMS.map(it=>r.puntajes[it.id])).concat([r.total,r.resultado]);
+  descargar(nombreBase()+".csv", "﻿"+headers.map(q).join(",")+"\r\n"+fila.map(q).join(",")+"\r\n", "text/csv;charset=utf-8");
+}
+function importarJSON(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const data = JSON.parse(fr.result);
+      if (!data || typeof data!=="object" || !data.items) throw new Error("estructura");
+      aplicarEstado(data); syncTodo(); guardar();
+      alert("Evaluación cargada correctamente.");
+    }catch(e){ alert("No se pudo leer el archivo: no parece una evaluación CTRS-R válida."); }
+  };
+  fr.readAsText(file);
+}
+
+/* ================= Eventos ================= */
+document.addEventListener("click", ev=>{
+  const b = ev.target.closest(".tgl");
+  if (b){
+    const id=+b.dataset.item, i=+b.dataset.crit, val=b.dataset.val==="1";
+    const st = state.items[id];
+    st.resp[i] = (st.resp[i]===val) ? null : val;   // segundo clic lo des-selecciona
+    syncItem(id); actualizarResultados(); guardar();
+  }
+});
+document.addEventListener("change", ev=>{
+  const el = ev.target;
+  if (el.matches('input[type=radio][name^="nivel-"]')){
+    const id = +el.name.split("-")[1];
+    state.items[id].nivel = +el.value;
+    syncItem(id); actualizarResultados(); guardar(); return;
+  }
+  if (el.dataset.extra !== undefined && el.dataset.item){
+    const id=+el.dataset.item; state.items[id].extras[+el.dataset.extra] = el.checked;
+    syncItem(id); actualizarResultados(); guardar(); return;
+  }
+  if (el.dataset.rol==="manualOn"){
+    const id=+el.dataset.item; const st=state.items[id];
+    st.manualOn = el.checked;
+    if (!el.checked){ st.manual=null; }
+    syncItem(id); actualizarResultados(); guardar(); return;
+  }
+  if (el.dataset.rol==="manualSel"){
+    const id=+el.dataset.item;
+    state.items[id].manual = el.value==="" ? null : +el.value;
+    syncItem(id); actualizarResultados(); guardar(); return;
+  }
+  if (el.id==="cfgSinCeros"){ state.config.sinCeros = el.checked; actualizarResultados(); guardar(); return; }
+  if (el.id==="fileJson" && el.files && el.files[0]){ importarJSON(el.files[0]); el.value=""; return; }
+});
+document.addEventListener("input", ev=>{
+  const el = ev.target;
+  if (el.dataset.ident){
+    state.ident[el.dataset.ident] = el.value;
+    if (el.dataset.ident==="duracion"){ aplicarAutomaticos(); syncItem(6); }
+    actualizarResultados(); guardar(); return;
+  }
+  if (el.dataset.final){ state.finales[el.dataset.final] = el.value; guardar(); return; }
+  if (el.dataset.rol==="justif"){ const id=+el.dataset.item; state.items[id].justif = el.value;
+    document.getElementById("justifReq-"+id).style.display = (state.items[id].manualOn && state.items[id].manual!==null && !el.value.trim()) ? "inline":"none";
+    guardar(); return; }
+  if (el.dataset.rol==="retro"){ state.items[+el.dataset.item].retro = el.value; guardar(); return; }
+  if (el.dataset.rol==="tecnicas"){ state.items[+el.dataset.item].tecnicas = el.value; guardar(); return; }
+});
+
+/* El pie de página fijo solo se imprime bien si la página está arriba del todo,
+   así que se sube antes de imprimir y se regresa a la posición original después. */
+let scrollAntesDeImprimir = null;
+function prepararImpresion(){
+  construirReporte();
+  if (scrollAntesDeImprimir === null) scrollAntesDeImprimir = window.scrollY;
+  window.scrollTo(0,0);
+}
+window.addEventListener("beforeprint", prepararImpresion);
+window.addEventListener("afterprint", ()=>{
+  if (scrollAntesDeImprimir !== null){ window.scrollTo(0, scrollAntesDeImprimir); scrollAntesDeImprimir = null; }
+});
+document.getElementById("btnImprimir").addEventListener("click", ()=>{
+  const v = validar();
+  if (!v.ok){ irAItem(v.id, "No se puede generar el reporte.\n\n"+v.msg); return; }
+  prepararImpresion();
+  window.print();
+});
+document.getElementById("btnJson").addEventListener("click", exportJSON);
+document.getElementById("btnCsv").addEventListener("click", exportCSV);
+document.getElementById("btnCargar").addEventListener("click", ()=>document.getElementById("fileJson").click());
+document.getElementById("btnNueva").addEventListener("click", ()=>{
+  if (!confirm("¿Borrar el borrador actual y comenzar una nueva evaluación?\nEsta acción no se puede deshacer.")) return;
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  state = estadoInicial(); syncTodo();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+/* ================= Guía del evaluador ================= */
+function renderGuia(){
+  document.getElementById("refItems").innerHTML = ITEMS.map(it=>{
+    const para2 = it.tipo==="conteo"
+      ? "<b>Para el 2</b>, todos estos en Sí:<ul>"+it.criterios.map(c=>"<li>"+esc(c.t)+"</li>").join("")+"</ul>"
+      : "<b>Para el 2:</b> "+esc(it.niveles[2]);
+    const para3 = "<b>Para el 3</b>, lo anterior y además:<ul>"+it.extras.map(e=>"<li>"+esc(e.t)+"</li>").join("")+"</ul>";
+    return '<div class="ref-item"><h5>'+it.id+". "+esc(it.titulo)+"</h5>"+para2+para3+"</div>";
+  }).join("");
+  document.querySelectorAll(".guia .tab").forEach(b=>b.addEventListener("click", ()=>{
+    document.querySelectorAll(".guia .tab").forEach(x=>x.classList.toggle("activo", x===b));
+    document.querySelectorAll(".guia .tabpanel").forEach(p=>{ p.hidden = p.dataset.panel !== b.dataset.tab; });
+  }));
+}
+
+/* ================= Arranque ================= */
+renderItems();
+renderGuia();
+const restaurado = cargarBorrador();
+if (restaurado) document.getElementById("draftNote").hidden = false;
+syncTodo();
+
+/* Ganchos para pruebas automatizadas (no afectan el uso normal) */
+window.__ctrs = { get state(){return state;}, set state(s){aplicarEstado(s); syncTodo();}, resumen, validar, construirReporte, prepararImpresion, sugerido, puntajeFinal, ITEMS };
+</script>
+</body>
+</html>
