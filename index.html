@@ -130,6 +130,14 @@
   .ref-item h5{margin:0 0 4px;color:var(--azul);font-size:14px}
   .ref-item ul{margin:2px 0 4px 18px;padding:0}
   .practicas li{margin-bottom:6px}
+  .pregunta-criterio{background:#f4f6fb;border-left:3px solid var(--azul);border-radius:6px;padding:8px 12px;margin:4px 0}
+  .pregunta-criterio span{display:block;font-size:12px;font-weight:bold;color:var(--azul);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+  .nota-regla{margin-top:8px;font-size:13px;color:var(--amarillo);background:var(--amarillo-f);border:1px solid #e0cf90;border-radius:6px;padding:6px 10px}
+  .rub-item{margin-top:8px;font-size:13.5px}
+  .rub-item > summary{cursor:pointer;color:var(--azul);font-weight:bold}
+  .rub-item ol{margin:6px 0 0;padding-left:28px}
+  .rub-item li{margin-bottom:3px}
+  .rub-item li::marker{font-weight:bold;color:var(--azul)}
 
   /* ====== Reporte de impresión ====== */
   #reporte{display:none}
@@ -198,22 +206,23 @@
 
         <!-- ===== Pestaña 1 ===== -->
         <div class="tabpanel" data-panel="puntajes">
-          <p>Cada uno de los 11 ítems se califica de <b>0 a 3</b> según <b>conductas observables</b> en la grabación, no según la intención del terapeuta ni la impresión general de la sesión.</p>
+          <p>Cada uno de los 11 ítems se califica de <b>0 a 3</b> según <b>conductas observables</b> en la grabación, no según la intención del terapeuta ni la impresión general de la sesión. La columna «Definición oficial» es la clave de puntaje de la rúbrica del Beck Institute.</p>
           <table class="tabla-guia">
-            <thead><tr><th>Puntaje</th><th>Qué significa</th><th>Cómo se ve en la sesión</th><th>Ejemplo (ítem 1, Agenda)</th></tr></thead>
+            <thead><tr><th>Puntaje</th><th>Definición oficial</th><th>Cómo se ve en la sesión</th><th>Ejemplo (ítem 1, Agenda)</th></tr></thead>
             <tbody>
-              <tr><td class="np n0">0</td><td><b>Ausente</b></td><td>No se observa ninguno de los criterios esenciales, o la conducta fue contraproducente.</td><td>Entra directo a hablar de lo que trae el cliente: sin puente, sin chequeo de ánimo, sin acordar temas.</td></tr>
-              <tr><td class="np n1">1</td><td><b>Parcial o inconsistente</b></td><td>Cumple algunos criterios pero no todos. Lo intenta o lo hace a medias.</td><td>Pregunta cómo estuvo la semana y fija un tema, pero no revisa el Plan de Acción ni hace chequeo de ánimo.</td></tr>
-              <tr><td class="np n2">2</td><td><b>Competente</b> (nivel esperado)</td><td>Cumple <b>todos</b> los criterios esenciales del ítem. Es el estándar mínimo por ítem.</td><td>Hace puente, identifica eventos, revisa el Plan de Acción, chequea el ánimo y acuerda metas concretas.</td></tr>
-              <tr><td class="np n3">3</td><td><b>Competencia avanzada</b></td><td>Cumple todo lo del 2 <b>y además</b> todas las conductas «MÁS…»: lo hace con fluidez, durante toda la sesión y adaptado al cliente.</td><td>Además, prioriza los temas importantes para el cliente y sigue la agenda toda la sesión, salvo desviaciones habladas abiertamente.</td></tr>
+              <tr><td class="np n0">0</td><td><b>No presente.</b> El ítem no estuvo presente.</td><td>No se observa ninguno de los criterios del ítem.</td><td>Entra directo a hablar de lo que trae el cliente: sin puente, sin chequeo de ánimo, sin acordar temas.</td></tr>
+              <tr><td class="np n1">1</td><td><b>Presente, pero insatisfactorio.</b></td><td>Cumple algunos criterios, pero no todos. Lo intenta o lo hace a medias.</td><td>Pregunta cómo estuvo la semana y fija un tema, pero no revisa el Plan de Acción ni hace chequeo de ánimo.</td></tr>
+              <tr><td class="np n2">2</td><td><b>Presente y realizado con habilidad moderada.</b></td><td>Cumple <b>todos</b> los criterios del ítem. La rúbrica los llama «requisitos mínimos» para el 2.</td><td>Hace puente, identifica eventos, revisa el Plan de Acción, chequea el ánimo y acuerda metas concretas.</td></tr>
+              <tr><td class="np n3">3</td><td><b>Presente y realizado muy bien.</b></td><td>Cumple todo lo del 2 <b>y además</b> todas las conductas «MÁS…».</td><td>Además, prioriza los temas importantes para el cliente y sigue la agenda toda la sesión, salvo desviaciones habladas abiertamente.</td></tr>
             </tbody>
           </table>
           <div class="nota-guia">
-            <b>Cómo leer el total (0–33):</b> un total de <b>22</b> equivale a un promedio de 2 por ítem, es decir, a «competente» en promedio. <b>Por debajo de 22</b>, el terapeuta todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute. <b>33</b> significa todos los ítems en 3.
+            <b>Cómo leer el total (0–33):</b> la rúbrica indica que se necesita un promedio de <b>2 por ítem</b> para llegar al puntaje aprobatorio de <b>22</b>. <b>Por debajo de 22</b>, el terapeuta todavía no alcanza el nivel de competencia esperado según el estándar internacional del Beck Institute. <b>33</b> significa todos los ítems en 3.
           </div>
-          <p class="nota-guia">En los ítems <b>3 (Comprensión)</b> y <b>8 (Foco en cogniciones y conductas clave)</b> no hay preguntas de Sí/No: se elige directamente el nivel 0, 1 o 2 según su descripción, y el 3 se alcanza con las casillas «MÁS…».</p>
+          <p class="nota-guia">En los ítems <b>3 (Comprensión)</b> y <b>8 (Foco en cogniciones y conductas clave)</b> hay una sola pregunta de criterio. El puntaje no se calcula contando respuestas: se elige el nivel 0, 1 o 2 según su descripción, y el 3 se alcanza con las casillas «MÁS…».</p>
+          <p class="nota-guia">En los ítems <b>7 (Descubrimiento guiado)</b> y <b>10 (Aplicación de la técnica)</b> la rúbrica tiene una regla especial para el 0: si no hubo ningún intento de cambio cognitivo (ítem 7), o si la técnica no fue reconocible (ítem 10), el puntaje es 0. La app la aplica sola.</p>
           <details class="sub-guia">
-            <summary>Ver qué pide cada ítem para el 2 y para el 3</summary>
+            <summary>Ver qué pide cada ítem y cómo se asigna cada puntaje</summary>
             <div id="refItems"></div>
           </details>
         </div>
@@ -339,10 +348,14 @@
    DATOS DE LOS ÍTEMS — edita aquí los textos sin tocar la lógica.
    tipo: "conteo"  → criterios Sí/No  (0 ninguno, 1 algunos, 2 todos, 3 todos + MÁS)
    tipo: "niveles" → radios 0/1/2 en `niveles`; el 3 se logra con las casillas `extras`
+   rubrica: textos oficiales de los niveles 0, 1, 2 y 3 (para "niveles" se usan `niveles` + `nivel3`)
+   pregunta: pregunta de criterio de los ítems por niveles
+   ceroSi: índices de criterios; si todos están en No, el puntaje es 0 (regla especial de la rúbrica)
    auto: "40-60" / "45-55" → se marca solo según la duración capturada (ítem 6)
    ============================================================ */
 const ITEMS = [
   { id:1, titulo:"Agenda", intro:"El terapeuta…", tipo:"conteo",
+    rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o más criterios, pero no los cinco.", "Cumplió los cinco criterios.", "Cumplió los cinco criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Hizo la transición (puente) con la sesión anterior?"},
       {t:"¿Identificó eventos significativos (positivos y/o negativos) desde la sesión anterior?"},
@@ -355,6 +368,7 @@ const ITEMS = [
       {t:"Siguió la agenda durante toda la sesión, salvo que se hablara abiertamente de desviarse de ella."}
     ]},
   { id:2, titulo:"Retroalimentación", intro:"El terapeuta…", tipo:"conteo",
+    rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Indagó la reacción del cliente a la sesión, al terapeuta o al proceso terapéutico?"},
       {t:"¿Se aseguró de que el cliente entendiera y estuviera de acuerdo con el plan de tratamiento?"},
@@ -363,9 +377,11 @@ const ITEMS = [
     extras:[
       {t:"Pidió retroalimentación de manera fluida a lo largo de toda la sesión (agenda, transiciones, uso de técnicas y/o elaboración del Plan de Acción)."}
     ]},
-  { id:3, titulo:"Comprensión", intro:"Elige el nivel que mejor describe la sesión:", tipo:"niveles",
+  { id:3, titulo:"Comprensión", intro:"El terapeuta…", tipo:"niveles",
+    pregunta:"¿Demostró que en general escuchó y comprendió el contenido de lo que expresó el cliente, repitiendo, resumiendo, etc., lo que dijo durante la sesión?",
+    nivel3:"Escuchó y reflejó de manera consistente durante toda la sesión MÁS todas las conductas «MÁS…».",
     niveles:[
-      "No demostró que escuchó y comprendió el contenido de lo que expresó el cliente (repitiendo, resumiendo, etc.).",
+      "No demostró que en general escuchó y comprendió el contenido de lo que expresó el cliente.",
       "Escuchó y reflejó de manera inconsistente lo que dijo el cliente.",
       "Escuchó y reflejó lo que dijo el cliente durante toda la sesión."
     ],
@@ -375,6 +391,7 @@ const ITEMS = [
       {t:"Esa comprensión emocional se transmitió con una combinación de palabras, expresiones, gestos, tono y lenguaje corporal a lo largo de la sesión."}
     ]},
   { id:4, titulo:"Efectividad interpersonal", intro:"A lo largo de la sesión, el terapeuta…", tipo:"conteo",
+    rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o dos criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Demostró interés por el cliente y lo ayudó a alcanzar sus metas?"},
       {t:"¿Dio reforzamiento positivo a las acciones del cliente (p. ej., completar los Planes de Acción)?"},
@@ -384,6 +401,7 @@ const ITEMS = [
       {t:"Con palabras, gestos y expresiones mostró calidez, autenticidad y aceptación incondicional (ausencia de juicio), haciendo comentarios positivos sobre el carácter o las cualidades del cliente (p. ej., fortaleza, determinación, cuidado, visión, valores, integridad)."}
     ]},
   { id:5, titulo:"Colaboración", intro:"El terapeuta…", tipo:"conteo",
+    rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Pidió la opinión o el acuerdo del cliente al establecer la agenda y respondió adecuadamente a lo que aportó?"},
       {t:"¿Pidió la opinión o el acuerdo del cliente al elegir o usar técnicas de TCC y respondió adecuadamente?"},
@@ -394,6 +412,7 @@ const ITEMS = [
       {t:"La colaboración produjo una dirección de la sesión aceptable para ambos."}
     ]},
   { id:6, titulo:"Ritmo y uso eficiente del tiempo", intro:"El terapeuta…", tipo:"conteo",
+    rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno de los criterios, pero no ambos.", "Cumplió ambos criterios.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Asignó el tiempo apropiado a cada segmento: transición y agenda; intervención(es); retroalimentación y planeación de acciones?"},
       {t:"¿Terminó la sesión en 40 a 60 minutos?", auto:"40-60"}
@@ -404,16 +423,20 @@ const ITEMS = [
       {t:"La sesión duró entre 45 y 55 minutos.", auto:"45-55"}
     ]},
   { id:7, titulo:"Descubrimiento guiado", intro:"El terapeuta…", tipo:"conteo",
+    ceroSi:[0,2], notaRegla:"Regla de la rúbrica: si no hubo ningún intento de lograr un cambio cognitivo (primer y tercer criterio en No), el puntaje es 0 aunque haya evitado el sesgo.",
+    rubrica:["No hizo ningún intento por ayudar al cliente a lograr un cambio cognitivo.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Diseñó y condujo la sesión para ayudar al cliente a lograr un cambio cognitivo respecto a los temas de la agenda?"},
       {t:"A lo largo de la sesión, ¿evitó mostrar sesgo y evitó usar instrucciones, argumentos o coerción para que el cliente “viera” las cosas como el terapeuta cree que debería verlas?"},
       {t:"¿Evaluó el cambio cognitivo después de una intervención?"}
     ],
     extras:[
-      {t:"Usó con habilidad el proceso de descubrimiento para que el cliente llegara a sus propias conclusiones."},
+      {t:"A lo largo de la sesión, usó con habilidad el proceso de descubrimiento para que el cliente llegara a sus propias conclusiones."},
       {t:"Evaluó el impacto potencial del cambio cognitivo en las emociones y conductas del cliente."}
     ]},
-  { id:8, titulo:"Foco en cogniciones y conductas clave", intro:"Elige el nivel que mejor describe la sesión:", tipo:"niveles",
+  { id:8, titulo:"Foco en cogniciones y conductas clave", intro:"El terapeuta…", tipo:"niveles",
+    pregunta:"¿Se enfocó en cogniciones, imágenes, sensaciones, emociones, conductas y/o significados específicos sobre las aspiraciones o desafíos asociados con los temas de la agenda?",
+    nivel3:"Cumplió el nivel 2 MÁS la conducta «MÁS…».",
     niveles:[
       "No se enfocó en ningún tema en particular durante la sesión.",
       "Se enfocó en un tema no relacionado con la agenda, o no logró obtener cogniciones, imágenes, sensaciones, emociones, conductas y/o significados específicos relacionados con la agenda.",
@@ -423,6 +446,7 @@ const ITEMS = [
       {t:"Esos elementos fueron los más relevantes, con mayor potencial de impacto positivo en las aspiraciones o desafíos del cliente relacionados con la agenda."}
     ]},
   { id:9, titulo:"Estrategia de cambio", intro:"El terapeuta…", tipo:"conteo",
+    rubrica:["No pareció tener ninguna estrategia que incorporara técnicas basadas en evidencia (TCC).", "Pareció tener una estrategia, pero no incluyó el uso de una técnica basada en evidencia (TCC) apropiada.", "Habló con el cliente de una estrategia general de cambio y usó al menos una técnica basada en evidencia (TCC) apropiada.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Habló con el cliente de técnicas basadas en evidencia (TCC) como parte de una estrategia general de cambio?"},
       {t:"¿Eligió y usó al menos una técnica basada en evidencia, identificable y apropiada para el tema de la agenda que se trabajaba?"}
@@ -433,6 +457,8 @@ const ITEMS = [
       {t:"Obtuvo el acuerdo del cliente para participar en el uso de las técnicas."}
     ]},
   { id:10, titulo:"Aplicación de la técnica de TCC", intro:"El terapeuta…", tipo:"conteo", campoTecnicas:true,
+    ceroSi:[0], notaRegla:"Regla de la rúbrica: si la técnica no se aplicó con habilidad suficiente para ser reconocible (primer criterio en No), el puntaje es 0.",
+    rubrica:["El intento de aplicar una técnica de TCC no tuvo la habilidad suficiente para que la técnica fuera reconocible.", "Logró uno de los criterios, pero no el otro.", "Aplicó la técnica con habilidad suficiente para cumplir ambos criterios.", "Cumplió ambos criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Aplicó una técnica de TCC con suficiente habilidad como para que fuera reconocible?"},
       {t:"¿Aplicó la técnica de manera que probablemente facilitaría el cambio en un cliente motivado?"}
@@ -443,6 +469,7 @@ const ITEMS = [
       {t:"La aplicó de manera técnicamente correcta (tal como se describe en la literatura)."}
     ]},
   { id:11, titulo:"Plan de Acción", intro:"El terapeuta…", tipo:"conteo",
+    rubrica:["No cumplió ninguno de los criterios.", "Cumplió uno o más criterios, pero no los tres.", "Cumplió los tres criterios.", "Cumplió los tres criterios MÁS todas las conductas «MÁS…»."],
     criterios:[
       {t:"¿Revisó el Plan de Acción de la sesión anterior?"},
       {t:"¿Pidió la opinión o el acuerdo del cliente, o incorporó las ideas que el cliente ofreció espontáneamente, al elaborar el nuevo Plan de Acción?"},
@@ -455,12 +482,7 @@ const ITEMS = [
     ]}
 ];
 
-const DESC_CONTEO = {
-  0:"Ningún criterio cumplido.",
-  1:"Cumple algunos criterios, pero no todos.",
-  2:"Cumple todos los criterios.",
-  3:"Cumple todos los criterios y todas las casillas «MÁS…»."
-};
+function textosRubrica(it){ return it.tipo==="niveles" ? it.niveles.concat([it.nivel3]) : it.rubrica; }
 const LS_KEY = "ctrsr_borrador_v1";
 const APROBACION = 22;
 
@@ -491,6 +513,7 @@ let state = estadoInicial();
 function base(it, st){
   if (it.tipo==="niveles") return st.nivel;
   if (st.resp.some(r=>r===null)) return null;
+  if (it.ceroSi && it.ceroSi.every(i=>st.resp[i]===false)) return 0;
   const si = st.resp.filter(Boolean).length;
   if (si===0) return 0;
   return si===st.resp.length ? 2 : 1;
@@ -508,10 +531,7 @@ function puntajeFinal(it, st){
 }
 function descripcionNivel(it, p){
   if (p===null) return "Sin calificar: responde todos los criterios.";
-  if (it.tipo==="niveles"){
-    return p===3 ? "Nivel 2 cumplido y todas las casillas «MÁS…» marcadas." : it.niveles[p];
-  }
-  return DESC_CONTEO[p];
+  return textosRubrica(it)[p];
 }
 function duracionNum(){ const d=parseFloat(state.ident.duracion); return isNaN(d)?null:d; }
 
@@ -531,7 +551,10 @@ function renderItems(){
             <button type="button" class="tgl" data-item="${it.id}" data-crit="${i}" data-val="0">No</button>
           </div>
         </div>`).join("") + "</div>";
+      if (it.notaRegla) cuerpo += '<div class="nota-regla">'+esc(it.notaRegla)+'</div>';
     } else {
+      cuerpo += '<div class="pregunta-criterio"><span>Pregunta de criterio</span>'+esc(it.pregunta)+'</div>' +
+                '<div class="extras-hint" style="margin-top:8px">Elige el nivel que mejor describe la sesión:</div>';
       cuerpo += '<div class="niveles">' + it.niveles.map((n,v)=>`
         <label class="nivel-row" data-item="${it.id}" data-nivel="${v}">
           <input type="radio" name="nivel-${it.id}" value="${v}"> <b>${v}</b> — ${esc(n)}
@@ -545,6 +568,10 @@ function renderItems(){
           <label><input type="checkbox" data-item="${it.id}" data-extra="${i}"> ${esc(e.t)}${e.auto?' <span class="auto-note" style="display:inline">⚙ automático según la duración</span>':''}</label>`).join("")}
       </div>
       <div class="sugerido" id="sug-${it.id}">Puntaje sugerido: <b>—</b></div>
+      <details class="rub-item">
+        <summary>Ver cómo asigna el puntaje la rúbrica</summary>
+        <ol start="0">${textosRubrica(it).map(t=>"<li>"+esc(t)+"</li>").join("")}</ol>
+      </details>
       <div class="manual-box" id="manual-${it.id}">
         <label><input type="checkbox" data-item="${it.id}" data-rol="manualOn"> Ajustar manualmente el puntaje</label>
         <div class="manual-controls">
@@ -966,11 +993,12 @@ document.getElementById("btnNueva").addEventListener("click", ()=>{
 /* ================= Guía del evaluador ================= */
 function renderGuia(){
   document.getElementById("refItems").innerHTML = ITEMS.map(it=>{
-    const para2 = it.tipo==="conteo"
-      ? "<b>Para el 2</b>, todos estos en Sí:<ul>"+it.criterios.map(c=>"<li>"+esc(c.t)+"</li>").join("")+"</ul>"
-      : "<b>Para el 2:</b> "+esc(it.niveles[2]);
-    const para3 = "<b>Para el 3</b>, lo anterior y además:<ul>"+it.extras.map(e=>"<li>"+esc(e.t)+"</li>").join("")+"</ul>";
-    return '<div class="ref-item"><h5>'+it.id+". "+esc(it.titulo)+"</h5>"+para2+para3+"</div>";
+    const preguntas = it.tipo==="conteo"
+      ? "<b>Preguntas de criterio:</b><ul>"+it.criterios.map(c=>"<li>"+esc(c.t)+"</li>").join("")+"</ul>"
+      : "<b>Pregunta de criterio:</b> "+esc(it.pregunta);
+    const niveles = "<b>Puntaje según la rúbrica:</b><ul>"+textosRubrica(it).map((t,i)=>"<li><b>"+i+":</b> "+esc(t)+"</li>").join("")+"</ul>";
+    const mas = "<b>Conductas «MÁS…» para el 3:</b><ul>"+it.extras.map(e=>"<li>"+esc(e.t)+"</li>").join("")+"</ul>";
+    return '<div class="ref-item"><h5>'+it.id+". "+esc(it.titulo)+"</h5>"+preguntas+niveles+mas+"</div>";
   }).join("");
   document.querySelectorAll(".guia .tab").forEach(b=>b.addEventListener("click", ()=>{
     document.querySelectorAll(".guia .tab").forEach(x=>x.classList.toggle("activo", x===b));
