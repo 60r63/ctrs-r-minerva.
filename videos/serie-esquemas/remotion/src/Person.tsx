@@ -55,10 +55,10 @@ const Arm: React.FC<{x: number; flip: boolean; sh: number; el: number; look: Loo
 
 type Props = {
   x: number; y: number; scale: number; op: number; gray?: number; pose: Pose; look: Look; blink?: number; breath?: number;
-  wound?: {heal: number; pulse: number; strength: number}; armor?: number; glow?: number; spikes?: number; rage?: number; t?: number;
+  wound?: {heal: number; pulse: number; strength: number}; armor?: number; glow?: number; spikes?: number; rage?: number; t?: number; headScale?: number; lookX?: number;
 };
 
-export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, blink = 0, breath = 0, wound, armor = 0, glow = 0, spikes = 0, rage = 0, t = 0}) => {
+export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, blink = 0, breath = 0, wound, armor = 0, glow = 0, spikes = 0, rage = 0, t = 0, headScale = 1, lookX = 0}) => {
   const W = 300, H = 620;
   const p = pose;
   const front = [p.sh[0] < -5 || p.el[0] < -60, p.sh[1] < -5 || p.el[1] < -60];
@@ -102,7 +102,7 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
       </g>
 
       {/* head */}
-      <g transform={`translate(0 ${p.headDrop}) rotate(${p.headTilt} 150 205)`}>
+      <g transform={`translate(0 ${p.headDrop}) rotate(${p.headTilt} 150 205) translate(150 200) scale(${headScale}) translate(-150 -200)`}>
         <ellipse cx={95} cy={150} rx={9} ry={14} fill={look.skin} />
         <ellipse cx={205} cy={150} rx={9} ry={14} fill={look.skin} />
         <ellipse cx={150} cy={140} rx={55} ry={63} fill={look.skin} />
@@ -111,7 +111,7 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
             <circle cx={120} cy={160} r={9} fill="#e88a7a" opacity={0.28} />
             <circle cx={180} cy={160} r={9} fill="#e88a7a" opacity={0.28} />
             {[130, 170].map((ex, i) => (
-              <ellipse key={ex} cx={ex} cy={142 + p.headDrop * 0.1} rx={5.5} ry={7 * eyeOpen} fill="#2a2320" />
+              <ellipse key={ex} cx={ex + lookX} cy={142 + p.headDrop * 0.1} rx={5.5} ry={7 * eyeOpen} fill="#2a2320" />
             ))}
             {[-1, 1].map((s) => {
               const b = browY(s);
