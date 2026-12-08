@@ -1,0 +1,30 @@
+# Serie de videos · Terapia de Esquemas (Clínica Minerva)
+
+Animaciones verticales (1080×1920) para Reels, hechas con código (Remotion) y voz de ElevenLabs.
+
+## Contenido
+
+- `tres_hermanos_v8.mp4`: video 1, versión final (voz de Camila).
+- `remotion/`: proyecto de animación.
+  - `src/Person.tsx`: personaje ilustrado (poses, expresiones, herida, coraza, espinas, aura).
+  - `src/Heridas6.tsx`: video 1 «Tres hermanos» (versión final).
+  - `src/*_words.json`: tiempos por palabra de la voz (transcripción de ElevenLabs).
+  - `public/`: voces, logo y tipografía Montserrat.
+- `audio/`: scripts que generan la música de fondo y los efectos (`synth3.py` es el del video 1 final).
+- `voces/`: voces de Camila para los videos 1 a 4 y sus transcripciones con tiempos.
+
+## Voz
+
+ElevenLabs, voz **Camila** (`spPXlKT5a4JMfbhPRAzA`), modelo `eleven_v4`,
+stability 0.8, similarity 0.75, style 0, speed 1.03, sin etiquetas de emoción.
+
+## Cómo renderizar
+
+```bash
+cd remotion
+npm install
+npx remotion render src/index.ts Heridas6 out/video.mp4
+```
+
+Después se mezcla la música y los efectos, se normaliza a −14 LUFS y se exporta para Reels
+con `kajisho5/ffmpeg-skill` (`audio.py`, `loudness.py`, `export.py --preset reels`).

@@ -1,0 +1,175 @@
+import React from 'react';
+import {interpolateColors} from 'remotion';
+
+export type Pose = {
+  sh: [number, number]; el: [number, number];   // shoulder / elbow angles, [viewer-left, viewer-right], + = outward
+  leg: [number, number];                        // hip swing
+  headTilt: number; headDrop: number; lean: number;
+  brow: number;   // -1 angry .. 0 .. 1 sad
+  mouth: number;  // -1 sad .. 0 flat .. 1 smile
+  eyes: number;   // 0 closed .. 1 open
+  back?: boolean; // seen from behind
+};
+export const NEUTRAL: Pose = {sh: [7, 7], el: [-6, -6], leg: [0, 0], headTilt: 0, headDrop: 0, lean: 0, brow: 0.35, mouth: -0.25, eyes: 1};
+export const mix = (a: Pose, b: Pose, k: number): Pose => {
+  const l = (x: number, y: number) => x + (y - x) * k;
+  return {sh: [l(a.sh[0], b.sh[0]), l(a.sh[1], b.sh[1])], el: [l(a.el[0], b.el[0]), l(a.el[1], b.el[1])],
+    leg: [l(a.leg[0], b.leg[0]), l(a.leg[1], b.leg[1])], headTilt: l(a.headTilt, b.headTilt), headDrop: l(a.headDrop, b.headDrop),
+    lean: l(a.lean, b.lean), brow: l(a.brow, b.brow), mouth: l(a.mouth, b.mouth), eyes: l(a.eyes, b.eyes), back: k < 0.5 ? a.back : b.back};
+};
+
+export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob'};
+
+const shade = (c: string, k = 0.18) => interpolateColors(k, [0, 1], [c, '#000000']);
+const WOUND = 'M160 262 L174 280 L164 293 L182 312 L171 328 L184 346';
+
+const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
+  const c = look.hair;
+  if (back) return <g><ellipse cx={150} cy={138} rx={57} ry={64} fill={c} />{look.style === 'curly' && [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={104 + i * 23} cy={88 + Math.abs(i - 2) * 9} r={19} fill={c} />)}</g>;
+  switch (look.style) {
+    case 'short':
+      return <path d="M95 146 Q88 68 150 70 Q212 68 205 146 Q200 108 176 100 Q160 112 140 100 Q118 112 104 104 Q97 120 95 146 Z" fill={c} />;
+    case 'curly':
+      return <g>{[0, 1, 2, 3, 4, 5, 6].map((i) => {
+        const a = Math.PI * (1.02 + i * 0.16);
+        return <circle key={i} cx={150 + Math.cos(a) * 54} cy={128 + Math.sin(a) * 58} r={22} fill={c} />;
+      })}<ellipse cx={150} cy={92} rx={50} ry={26} fill={c} /></g>;
+    case 'neat':
+      return <path d="M95 138 Q94 70 150 70 Q206 70 205 138 Q203 104 188 94 L128 94 Q122 86 118 96 Q100 104 95 138 Z" fill={c} />;
+    case 'bob':
+    default:
+      return <path d="M88 186 Q80 66 150 66 Q220 66 212 186 Q206 186 202 180 Q204 124 182 104 Q150 120 116 104 Q96 124 98 180 Q94 186 88 186 Z" fill={c} />;
+  }
+};
+
+const Arm: React.FC<{x: number; flip: boolean; sh: number; el: number; look: Look}> = ({x, flip, sh, el, look}) => (
+  <g transform={`translate(${x} 238) scale(${flip ? -1 : 1} 1) rotate(${sh})`}>
+    <rect x={-17} y={-10} width={34} height={104} rx={17} fill={look.shirt} />
+    <g transform={`translate(0 88) rotate(${el})`}>
+      <rect x={-13} y={-4} width={26} height={80} rx={13} fill={look.skin} />
+      <rect x={-17} y={-8} width={34} height={16} rx={8} fill={shade(look.shirt, 0.12)} />
+      <ellipse cx={0} cy={82} rx={21} ry={23} fill={look.skin} />
+    </g>
+  </g>
+);
+
+type Props = {
+  x: number; y: number; scale: number; op: number; gray?: number; pose: Pose; look: Look; blink?: number; breath?: number;
+  wound?: {heal: number; pulse: number; strength: number}; armor?: number; glow?: number; spikes?: number; rage?: number; t?: number;
+};
+
+export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, blink = 0, breath = 0, wound, armor = 0, glow = 0, spikes = 0, rage = 0, t = 0}) => {
+  const W = 300, H = 620;
+  const p = pose;
+  const front = [p.sh[0] < -5 || p.el[0] < -60, p.sh[1] < -5 || p.el[1] < -60];
+  const armL = <Arm x={86} flip={false} sh={p.sh[0]} el={p.el[0]} look={look} />;
+  const armR = <Arm x={214} flip sh={p.sh[1]} el={p.el[1]} look={look} />;
+  const eyeOpen = Math.max(0.06, p.eyes * (1 - blink));
+  const skinD = shade(look.skin, 0.22);
+  const browY = (side: number) => ({inner: 116 - p.brow * 7 + Math.max(0, -p.brow) * 12, outer: 118 + p.brow * 4 - Math.max(0, -p.brow) * 4});
+
+  // thorns: sharp spikes radiating from the silhouette (attack-first / "if you come close, you get hurt")
+  const thorns = spikes > 0 ? (
+    <g>
+      {new Array(17).fill(0).map((_, i) => {
+        const a = Math.PI * (1.08 + i * (0.84 / 16));          // from left side, over the top, to the right side
+        const ring = (r: number) => [150 + Math.cos(a) * r * 1.0, 300 + Math.sin(a) * r * 1.32];
+        const grow = Math.max(0, Math.min(1, spikes * 1.25 - (Math.abs(i - 8) / 8) * 0.25));
+        const len = (60 + (i % 3) * 22) * grow * (1 + 0.04 * Math.sin(t * 9 + i));
+        const [bx, by] = ring(118); const [tx, ty] = ring(118 + len);
+        const nx = -Math.sin(a) * 15, ny = Math.cos(a) * 15 * 1.32;
+        return <polygon key={i} points={`${bx + nx},${by + ny} ${tx},${ty} ${bx - nx},${by - ny}`} fill={i % 2 ? '#b23a2c' : '#8f2a20'} stroke="#ff7a5c" strokeWidth={2} strokeLinejoin="round" opacity={grow} />;
+      })}
+    </g>
+  ) : null;
+  const body = (
+    <g>
+      {thorns}
+      {/* legs */}
+      {[-1, 1].map((s, i) => (
+        <g key={s} transform={`rotate(${p.leg[i]} ${150 + s * 24} 392)`}>
+          <rect x={150 + s * 24 - 21} y={384} width={42} height={196} rx={19} fill={look.pants} />
+          <ellipse cx={150 + s * 28} cy={588} rx={29} ry={13} fill="#1c2127" />
+        </g>
+      ))}
+      {!front[0] && armL}{!front[1] && armR}
+      {/* neck + torso */}
+      <rect x={135} y={186} width={30} height={46} rx={11} fill={skinD} />
+      <g transform={`translate(150 400) scale(1 ${1 + breath * 0.012}) translate(-150 -400)`}>
+        <path d="M86 236 Q92 220 150 218 Q208 220 214 236 L206 404 Q150 414 94 404 Z" fill={look.shirt} stroke={look.shirt} strokeWidth={18} strokeLinejoin="round" />
+        {!p.back && <path d="M130 218 Q150 246 170 218 Z" fill={skinD} />}
+        <path d="M100 396 Q150 404 200 396" stroke={shade(look.shirt, 0.15)} strokeWidth={5} fill="none" />
+      </g>
+
+      {/* head */}
+      <g transform={`translate(0 ${p.headDrop}) rotate(${p.headTilt} 150 205)`}>
+        <ellipse cx={95} cy={150} rx={9} ry={14} fill={look.skin} />
+        <ellipse cx={205} cy={150} rx={9} ry={14} fill={look.skin} />
+        <ellipse cx={150} cy={140} rx={55} ry={63} fill={look.skin} />
+        {!p.back && (
+          <g>
+            <circle cx={120} cy={160} r={9} fill="#e88a7a" opacity={0.28} />
+            <circle cx={180} cy={160} r={9} fill="#e88a7a" opacity={0.28} />
+            {[130, 170].map((ex, i) => (
+              <ellipse key={ex} cx={ex} cy={142 + p.headDrop * 0.1} rx={5.5} ry={7 * eyeOpen} fill="#2a2320" />
+            ))}
+            {[-1, 1].map((s) => {
+              const b = browY(s);
+              return <path key={s} d={`M${150 + s * 34} ${b.outer} L${150 + s * 12} ${b.inner}`} stroke={shade(look.hair, 0.1)} strokeWidth={5} strokeLinecap="round" />;
+            })}
+            <path d="M150 148 Q145 162 152 164" stroke={skinD} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+            <path d={`M136 ${180 - p.mouth * 2} Q150 ${180 + p.mouth * 10} 164 ${180 - p.mouth * 2}`} stroke="#8a4a3c" strokeWidth={4.5} fill="none" strokeLinecap="round" />
+          </g>
+        )}
+        <Hair look={look} back={p.back} />
+      </g>
+    </g>
+  );
+
+  const topLayer = (
+    <g>
+      {front[1] && armR}{front[0] && armL}
+      {armor > 0 && (
+        <g opacity={armor} transform={`translate(150 320) scale(${0.8 + 0.32 * armor}) translate(-150 -320)`}>
+          <polygon points="58,236 108,200 192,200 242,236 238,420 62,420" fill="#76818a" stroke="#aab4bc" strokeWidth={8} strokeLinejoin="round" opacity={0.93} />
+          <polygon points="58,236 108,200 150,214 120,300 62,300" fill="#ffffff" opacity={0.09} />
+          <path d="M70 300 L150 276 L230 300 M66 364 L150 344 L234 364 M150 276 L150 420 M108 200 L120 260 M192 200 L182 262" stroke="#aab4bc" strokeWidth={5} fill="none" opacity={0.85} />
+          <polygon points="92,92 150,56 208,92 218,152 202,200 98,200 82,152" fill="#76818a" stroke="#aab4bc" strokeWidth={7} strokeLinejoin="round" opacity={0.55} />
+          <path d="M138 286 L156 306 L144 326 L160 346" stroke="#ff4f45" strokeWidth={5} fill="none" filter="url(#wg2)" opacity={0.55 + 0.4 * (wound?.pulse ?? 0.5)} />
+        </g>
+      )}
+    </g>
+  );
+  const w = wound;
+  const wc = w ? interpolateColors(w.heal, [0, 1], ['#ff4f45', '#f6c85c']) : '';
+  return (
+    <div style={{position: 'absolute', left: x - (W / 2) * scale, top: y - 600 * scale, width: W * scale, height: H * scale, opacity: op,
+      transformOrigin: '50% 96%', transform: `rotate(${p.lean}deg)`}}>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W * scale} height={H * scale} style={{position: 'absolute', overflow: 'visible'}}>
+        <defs>
+          <radialGradient id="rageglow"><stop offset="0%" stopColor="#ff4f45" stopOpacity={0.5} /><stop offset="100%" stopColor="#ff4f45" stopOpacity={0} /></radialGradient>
+          <radialGradient id="warmglow"><stop offset="0%" stopColor="#f6c85c" stopOpacity={0.7} /><stop offset="100%" stopColor="#f6c85c" stopOpacity={0} /></radialGradient>
+        </defs>
+        {glow > 0 && <circle cx={172} cy={300} r={80 + glow * 230} fill="url(#warmglow)" opacity={glow} />}
+        {rage > 0 && <circle cx={150} cy={300} r={170 + rage * 60 + Math.sin(t * 6) * 10} fill="url(#rageglow)" opacity={rage} />}
+      </svg>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W * scale} height={H * scale} style={{position: 'absolute', overflow: 'visible',
+        filter: `grayscale(${gray}) brightness(${1 - gray * 0.25})`}}>{body}</svg>
+      {w && !p.back && (
+        <svg viewBox={`0 0 ${W} ${H}`} width={W * scale} height={H * scale} style={{position: 'absolute', overflow: 'visible'}}>
+          <defs><filter id="wg" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+          <g transform="translate(172 304) scale(1.2) translate(-172 -304)">
+          <path d={WOUND} stroke={wc} strokeWidth={6 + w.heal * 3} fill="none" strokeLinecap="round" strokeLinejoin="round" filter="url(#wg)"
+            opacity={w.strength * (0.55 + 0.45 * w.pulse)} />
+          {w.heal > 0 && <path d={WOUND} stroke="#fff5d6" strokeWidth={2} fill="none" opacity={w.heal * w.strength} />}
+          </g>
+        </svg>
+      )}
+      <svg viewBox={`0 0 ${W} ${H}`} width={W * scale} height={H * scale} style={{position: 'absolute', overflow: 'visible',
+        filter: `grayscale(${gray}) brightness(${1 - gray * 0.25})`}}>
+        <defs><filter id="wg2" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+        {topLayer}
+      </svg>
+    </div>
+  );
+};
