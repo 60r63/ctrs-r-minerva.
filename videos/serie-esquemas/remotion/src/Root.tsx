@@ -9,6 +9,7 @@ import {Heridas4} from './Heridas4';
 import {Heridas5} from './Heridas5';
 import {Heridas6} from './Heridas6';
 import {MapaViejo, MAPA_DUR} from './serie/MapaViejo';
+import {LaVentana, VENTANA_DUR, VentanaPortada} from './serie/LaVentana';
 import {CasaFria, CASA_DUR, CasaPortada} from './serie/CasaFria';
 import {LaCaja, CAJA_DUR, CajaPortada} from './serie/LaCaja';
 import {MetaSeMueve, META_DUR, MetaPortada} from './serie/MetaSeMueve';
@@ -29,5 +30,7 @@ export const Root: React.FC = () => (
     <Composition id="CajaPortada" component={CajaPortada} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="CasaFria" component={CasaFria} durationInFrames={Math.ceil(CASA_DUR * 30)} fps={30} width={1080} height={1920} />
     <Composition id="CasaPortada" component={CasaPortada} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="LaVentana" component={LaVentana} durationInFrames={Math.ceil(VENTANA_DUR * 30)} fps={30} width={1080} height={1920} />
+    <Composition id="VentanaPortada" component={VentanaPortada} durationInFrames={1} fps={30} width={1080} height={1920} />
   </>
 );

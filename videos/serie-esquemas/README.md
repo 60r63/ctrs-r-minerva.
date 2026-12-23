@@ -38,3 +38,8 @@ con `kajisho5/ffmpeg-skill` (`audio.py`, `loudness.py`, `export.py --preset reel
 - Video: `la_casa_fria_v1.mp4` · Portada: `la_casa_fria_portada.png`
 - Voz: `voces/06-casa_camila.mp3` · Música y efectos: `audio/synth_casa.py`
 - Composiciones de Remotion: `CasaFria` y `CasaPortada` (`remotion/src/serie/CasaFria.tsx`)
+
+## La ventana (abandono)
+- Video: `la_ventana_v1.mp4` · Portada: `la_ventana_portada.png`
+- Voz: `voces/07-ventana_camila.mp3` · Música y efectos: `audio/synth_ventana.py`
+- Composiciones de Remotion: `LaVentana` y `VentanaPortada` (`remotion/src/serie/LaVentana.tsx`)

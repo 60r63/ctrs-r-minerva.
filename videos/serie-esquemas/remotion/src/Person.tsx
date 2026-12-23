@@ -19,7 +19,7 @@ export const mix = (a: Pose, b: Pose, k: number): Pose => {
     lean: l(a.lean, b.lean), brow: l(a.brow, b.brow), mouth: l(a.mouth, b.mouth), eyes: l(a.eyes, b.eyes), back: k < 0.5 ? a.back : b.back, open: k < 0.3 ? a.open : b.open};
 };
 
-export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob' | 'pigtails' | 'long' | 'tousled'; shoes?: string; skirt?: string; tie?: string; kid?: boolean; fem?: boolean; masc?: boolean};
+export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob' | 'pigtails' | 'long' | 'tousled' | 'buns' | 'bun'; shoes?: string; skirt?: string; tie?: string; kid?: boolean; fem?: boolean; masc?: boolean};
 
 const shade = (c: string, k = 0.18) => interpolateColors(k, [0, 1], [c, '#000000']);
 const WOUND = 'M160 262 L174 280 L164 293 L182 312 L171 328 L184 346';
@@ -75,6 +75,7 @@ export const CurlyHair: React.FC<{c: string; side?: boolean}> = ({c, side}) => {
 };
 const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
   const c = look.hair;
+  if (back && (look.style === 'buns' || look.style === 'bun')) return <g><Buns look={look} /><path d="M93 140 Q90 74 150 74 Q210 74 207 140 Q206 190 150 200 Q94 190 93 140 Z" fill={c} />{look.style === 'buns' && <path d="M150 76 V196" stroke={lighten(c, 0.22)} strokeWidth={3} opacity={0.6} />}</g>;
   if (back) return <g><ellipse cx={150} cy={138} rx={57} ry={64} fill={c} />{look.style === 'curly' && [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={104 + i * 23} cy={88 + Math.abs(i - 2) * 9} r={19} fill={c} />)}</g>;
   switch (look.style) {
     case 'short':
@@ -89,6 +90,12 @@ const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
         <path d="M122 82 Q138 72 154 78 M164 74 Q180 74 190 86" stroke={lighten(c, 0.22)} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} /></g> : <g>
         <path d="M93 146 Q82 104 98 84 Q102 62 126 66 Q140 48 162 56 Q188 48 198 72 Q216 90 207 146 Q205 126 197 114 Q186 112 178 98 Q162 112 146 100 Q132 114 118 104 Q106 110 103 118 Q96 128 93 146 Z" fill={c} />
         <path d="M118 84 Q136 70 156 76 M150 66 Q174 62 188 82" stroke={lighten(c, 0.22)} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} /></g>;
+    case 'bun':
+      return <g>
+        <path d="M96 156 Q84 128 92 104 Q104 62 152 62 Q200 62 210 104 Q216 128 204 156 Q203 116 174 88 Q156 112 118 119 Q100 128 96 156 Z" fill={c} />
+        <path d="M95 140 Q91 166 97 188 M205 140 Q209 166 203 188" stroke={c} strokeWidth={6} fill="none" strokeLinecap="round" />
+        <path d="M174 88 Q150 99 118 105 M179 84 Q198 98 205 126 M166 78 Q140 76 114 92" stroke={lighten(c, 0.2)} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={0.55} /></g>;
+    case 'buns':
     case 'pigtails':
       if (look.kid) return <g>
         <path d="M91 158 Q80 66 150 66 Q220 66 209 158 Q207 134 199 119 Q186 127 172 119 Q161 127 148 119 Q135 127 124 119 Q112 126 101 119 Q93 134 91 158 Z" fill={c} />
@@ -169,8 +176,15 @@ const KidFace: React.FC<{look: Look; p: Pose; eyeOpen: number; lookX: number}> =
 };
 
 // hair that hangs behind the head (drawn before neck and torso)
+const Buns: React.FC<{look: Look}> = ({look}) => {
+  const c = look.hair, B = (x: number, y: number, r: number, k: number) => <g key={k}><circle cx={x} cy={y} r={r} fill={c} />
+    <path d={`M${x - r * 0.5} ${y + r * 0.2} A${r * 0.55} ${r * 0.55} 0 1 1 ${x + r * 0.4} ${y + r * 0.35}`} stroke={lighten(c, 0.24)} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} /></g>;
+  return look.style === 'buns' ? <g>{B(98, 70, 25, 0)}{B(202, 70, 25, 1)}<ellipse cx={109} cy={86} rx={14} ry={6} transform="rotate(-42 109 86)" fill={look.tie ?? '#f4c55a'} /><ellipse cx={191} cy={86} rx={14} ry={6} transform="rotate(42 191 86)" fill={look.tie ?? '#f4c55a'} /></g>
+    : <g>{B(156, 48, 27, 0)}<ellipse cx={155} cy={68} rx={18} ry={6} fill={look.tie ?? '#f4c55a'} /></g>;
+};
 const HairBack: React.FC<{look: Look}> = ({look}) => {
   const c = look.hair;
+  if (look.style === 'buns' || look.style === 'bun') return <Buns look={look} />;
   if (look.style === 'pigtails') return <g>{[-1, 1].map((k) => (
     <g key={k} transform={`translate(${150 + k * 56} 150)`}>
       <path d={`M0 -14 Q${k * 34} -20 ${k * 36} 18 Q${k * 34} 56 ${k * 16} 70 Q${k * 2} 50 ${k * 2} 20 Z`} fill={c} />
