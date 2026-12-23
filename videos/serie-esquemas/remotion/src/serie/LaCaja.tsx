@@ -15,10 +15,10 @@ const NAVY = '#124e86', SKY = '#2b8fd8', YEL = '#f9cf62', RED = '#e2483d', CREAM
 const G = 1170;
 const CORAL = '#e8735f';
 const GIRL: Look = {skin: '#eab890', hair: '#4a2418', shirt: CORAL, pants: '#eab890', skirt: CORAL, style: 'pigtails', kid: true, shoes: '#f1f1f1'};
-const WOMAN: Look = {skin: '#e4ae86', hair: '#4a2418', shirt: CORAL, pants: '#2c4468', style: 'long'};
+const WOMAN: Look = {skin: '#e4ae86', hair: '#4a2418', shirt: CORAL, pants: '#2c4468', style: 'long', fem: true};
 const PARENT: Look = {skin: '#c99a78', hair: '#2b2b33', shirt: '#33415c', pants: '#222c40', style: 'neat'};
 const FRIEND: Look = {skin: '#d6a47c', hair: '#2a211d', shirt: '#3f9c8f', pants: '#2b3a52', style: 'short'};
-const COLLEAGUE: Look = {skin: '#f0c7a3', hair: '#c98a3c', shirt: '#7a6bb8', pants: '#2b3a52', style: 'bob'};
+const COLLEAGUE: Look = {skin: '#f0c7a3', hair: '#c98a3c', shirt: '#7a6bb8', pants: '#2b3a52', style: 'bob', fem: true};
 
 const CALM: Pose = {...NEUTRAL, brow: 0.2, mouth: 0.2};
 const HAPPY: Pose = {...NEUTRAL, brow: 0.05, mouth: 0.8};

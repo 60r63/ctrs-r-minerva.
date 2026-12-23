@@ -19,7 +19,7 @@ export const mix = (a: Pose, b: Pose, k: number): Pose => {
     lean: l(a.lean, b.lean), brow: l(a.brow, b.brow), mouth: l(a.mouth, b.mouth), eyes: l(a.eyes, b.eyes), back: k < 0.5 ? a.back : b.back, open: k < 0.3 ? a.open : b.open};
 };
 
-export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob' | 'pigtails' | 'long'; shoes?: string; skirt?: string; tie?: string; kid?: boolean};
+export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob' | 'pigtails' | 'long'; shoes?: string; skirt?: string; tie?: string; kid?: boolean; fem?: boolean};
 
 const shade = (c: string, k = 0.18) => interpolateColors(k, [0, 1], [c, '#000000']);
 const WOUND = 'M160 262 L174 280 L164 293 L182 312 L171 328 L184 346';
@@ -90,6 +90,10 @@ const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
       </g>;
     // falls through
     case 'long':
+      if (look.fem) return <g>
+        <path d="M89 196 Q76 150 86 112 Q98 62 152 62 Q206 62 215 112 Q223 152 211 196 Q203 186 203 160 Q203 116 174 86 Q156 112 118 121 Q99 128 98 162 Q97 184 89 196 Z" fill={c} />
+        <path d="M174 86 Q150 98 116 106 M178 82 Q200 96 208 132 M168 78 Q140 76 112 92" stroke={lighten(c, 0.2)} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={0.55} />
+      </g>;
       return <g>
         <path d="M92 156 Q84 64 150 64 Q216 64 208 156 Q204 122 186 96 Q152 108 114 101 Q98 122 92 156 Z" fill={c} />
         <path d="M186 96 Q174 80 152 74" stroke={lighten(c, 0.18)} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} />
@@ -98,6 +102,28 @@ const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
     default:
       return <path d="M88 186 Q80 66 150 66 Q220 66 212 186 Q206 186 202 180 Q204 122 184 98 Q150 107 116 98 Q96 122 98 180 Q94 186 88 186 Z" fill={c} />;
   }
+};
+
+// adult woman: soft oval face, bigger almond eyes with lashes, thin arched brows, small nose, fuller lips
+const FemFace: React.FC<{look: Look; p: Pose; eyeOpen: number; lookX: number}> = ({look, p, eyeOpen, lookX}) => {
+  const ey = 149, m = p.mouth, d = shade(look.skin, 0.24), sad = Math.max(0, p.brow), mad = Math.max(0, -p.brow), my = 181, o = Math.min(1, eyeOpen), lx = lookX * 0.55;
+  const L = 14 + Math.max(0, m) * 3, c = m * 6;      // half width and corner lift of the mouth
+  return <g>
+    <ellipse cx={115} cy={168} rx={11} ry={7.5} fill="#ee7f78" opacity={0.3} /><ellipse cx={185} cy={168} rx={11} ry={7.5} fill="#ee7f78" opacity={0.3} />
+    {[-1, 1].map((k) => { const x = 150 + k * 23; return <g key={k}>
+      {o > 0.3 ? <g>
+        <path d={`M${x - k * 11} ${ey + 2} Q${x} ${ey - 13 * o} ${x + k * 12} ${ey - 1} Q${x + k * 2} ${ey + 11 * o} ${x - k * 11} ${ey + 2} Z`} fill="#fffaf5" />
+        <ellipse cx={x + lx} cy={ey - 0.5} rx={7.2} ry={8 * o} fill="#5a3420" /><ellipse cx={x + lx} cy={ey - 0.5} rx={4} ry={4.8 * o} fill="#1f1512" />
+        <circle cx={x + lx + 2.4} cy={ey - 3.4 * o} r={2.2} fill="#fff" />
+        <path d={`M${x - k * 12} ${ey + 2} Q${x} ${ey - 14 * o} ${x + k * 13} ${ey - 2} L${x + k * 14.5} ${ey - 4}`} stroke="#2a1a14" strokeWidth={2.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g> : <path d={`M${x - k * 11} ${ey} Q${x} ${ey + 7} ${x + k * 13} ${ey - 1} L${x + k * 16} ${ey + 1}`} stroke="#2a1a14" strokeWidth={3} fill="none" strokeLinecap="round" />}
+      <path d={`M${x - k * 10} ${132 - sad * 5 + mad * 6} Q${x + k * 3} ${125 - sad * 1 + mad * 1} ${x + k * 15} ${131 + sad * 3 - mad * 4}`} stroke={shade(look.hair, 0.05)} strokeWidth={3.8} fill="none" strokeLinecap="round" />
+    </g>; })}
+    <path d="M145.5 166 Q150 169.5 154.5 166" stroke={d} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+    <path d={`M${150 - L} ${my - c} Q${150 - L * 0.45} ${my - 4.5 + c * 0.2} 150 ${my - 2.5 + c * 0.45} Q${150 + L * 0.45} ${my - 4.5 + c * 0.2} ${150 + L} ${my - c} Q150 ${my + 9 + c * 1.1} ${150 - L} ${my - c} Z`} fill="#c9565c" />
+    {m > 0.55 && <path d={`M${150 - L * 0.72} ${my - c * 0.45} Q150 ${my + c * 0.75 + 1} ${150 + L * 0.72} ${my - c * 0.45} Q150 ${my + c * 1.25 + 3} ${150 - L * 0.72} ${my - c * 0.45} Z`} fill="#fff" />}
+    {m <= 0.55 && <path d={`M${150 - L} ${my - c} Q150 ${my + 1.5 + c * 0.9} ${150 + L} ${my - c}`} stroke="#8c3138" strokeWidth={2} fill="none" strokeLinecap="round" />}
+  </g>;
 };
 
 // child features: big low-set eyes, thin short brows, button nose, small mouth, round cheeks
@@ -124,6 +150,9 @@ const HairBack: React.FC<{look: Look}> = ({look}) => {
       <path d={`M0 -14 Q${k * 34} -20 ${k * 36} 18 Q${k * 34} 56 ${k * 16} 70 Q${k * 2} 50 ${k * 2} 20 Z`} fill={c} />
       <circle cx={k * 5} cy={-6} r={8} fill={look.tie ?? '#f4c55a'} />
     </g>))}</g>;
+  if (look.style === 'long' && look.fem) return <g>
+    <path d="M88 112 Q66 168 78 206 Q66 236 82 262 Q78 284 100 292 Q124 296 130 262 L170 262 Q176 296 200 292 Q222 284 218 262 Q234 236 222 206 Q234 168 212 112 Z" fill={c} />
+    <path d="M84 178 Q78 206 88 230 Q82 252 94 276 M216 178 Q222 206 212 230 Q218 252 206 276" stroke={lighten(c, 0.2)} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.5} /></g>;
   if (look.style === 'long') return <path d="M90 130 Q74 214 88 262 Q104 288 126 270 L174 270 Q196 288 212 262 Q226 214 210 130 Z" fill={c} />;
   return null;
 };
@@ -238,18 +267,18 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
       <path d="M130 182 C132 204 131 212 118 226 L182 226 C169 212 168 204 170 182 Z" fill={look.skin} />
       <path d="M131 198 Q150 212 169 198 L169 206 Q150 219 131 206 Z" fill={skinD} opacity={0.4} />
       <g transform={`translate(150 400) scale(1 ${1 + breath * 0.012}) translate(-150 -400)`}>
-        <path d="M86 236 Q92 220 150 218 Q208 220 214 236 L206 404 Q150 414 94 404 Z" fill={look.shirt} stroke={look.shirt} strokeWidth={18} strokeLinejoin="round" />
+        <path d={look.fem ? "M90 236 Q96 221 150 218 Q204 221 210 236 Q206 290 197 326 Q198 366 205 404 Q150 414 95 404 Q102 366 103 326 Q94 290 90 236 Z" : "M86 236 Q92 220 150 218 Q208 220 214 236 L206 404 Q150 414 94 404 Z"} fill={look.shirt} stroke={look.shirt} strokeWidth={18} strokeLinejoin="round" />
         {!p.back && <path d="M129 205 Q134 226 150 234 Q166 226 171 205 Z" fill={look.skin} />}
         <path d="M100 396 Q150 404 200 396" stroke={shade(look.shirt, 0.15)} strokeWidth={5} fill="none" />
       </g>
 
       {/* head */}
       <g transform={`translate(0 ${p.headDrop}) rotate(${p.headTilt} 150 205) translate(150 200) scale(${headScale}) translate(-150 -200)`}>
-        <ellipse cx={95} cy={150} rx={9} ry={14} fill={look.skin} />
-        <ellipse cx={205} cy={150} rx={9} ry={14} fill={look.skin} />
-        {look.kid ? <path d="M94 142 Q94 84 150 84 Q206 84 206 142 Q208 174 184 190 Q168 200 150 200 Q132 200 116 190 Q92 174 94 142 Z" fill={look.skin} /> : <ellipse cx={150} cy={140} rx={55} ry={63} fill={look.skin} />}
+        {!(look.fem && look.style === 'long') && <g><ellipse cx={95} cy={150} rx={9} ry={14} fill={look.skin} /><ellipse cx={205} cy={150} rx={9} ry={14} fill={look.skin} /></g>}
+        {look.kid ? <path d="M94 142 Q94 84 150 84 Q206 84 206 142 Q208 174 184 190 Q168 200 150 200 Q132 200 116 190 Q92 174 94 142 Z" fill={look.skin} /> : look.fem ? <path d="M97 136 Q97 80 150 80 Q203 80 203 136 Q203 166 183 186 Q166 202 150 202 Q134 202 117 186 Q97 166 97 136 Z" fill={look.skin} /> : <ellipse cx={150} cy={140} rx={55} ry={63} fill={look.skin} />}
+        {!p.back && look.fem && <FemFace look={look} p={p} eyeOpen={eyeOpen} lookX={lookX} />}
         {!p.back && look.kid && <KidFace look={look} p={p} eyeOpen={eyeOpen} lookX={lookX} />}
-        {!p.back && !look.kid && (
+        {!p.back && !look.kid && !look.fem && (
           <g>
             <circle cx={120} cy={160} r={9} fill="#e88a7a" opacity={0.28} />
             <circle cx={180} cy={160} r={9} fill="#e88a7a" opacity={0.28} />
