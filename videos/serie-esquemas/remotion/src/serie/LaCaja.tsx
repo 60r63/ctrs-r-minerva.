@@ -68,7 +68,7 @@ const Voice: React.FC<{x: number; y: number; k: number; t: number; op?: number; 
     </g>
   </svg>
 );
-const Say: React.FC<{x: number; y: number; k: number; text: string; side?: 1 | -1; bg?: string; fg?: string; size?: number}> = ({x, y, k, text, side = 1, bg = '#ffffff', fg = NAVY, size = 44}) => k <= 0.01 ? null : (
+export const Say: React.FC<{x: number; y: number; k: number; text: string; side?: 1 | -1; bg?: string; fg?: string; size?: number}> = ({x, y, k, text, side = 1, bg = '#ffffff', fg = NAVY, size = 44}) => k <= 0.01 ? null : (
   <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%,-100%) scale(${k})`, transformOrigin: `${50 - side * 30}% 120%`, background: bg, color: fg, fontFamily: FONT, fontWeight: 800,
     fontSize: size, padding: '18px 32px', borderRadius: 34, whiteSpace: 'nowrap', boxShadow: '0 10px 24px rgba(5,15,35,0.28)'}}>{text}
     <svg width={44} height={34} style={{position: 'absolute', bottom: -28, left: `calc(${50 - side * 28}% - 22px)`}}><path d={side > 0 ? 'M6 0 L0 34 L40 0 Z' : 'M38 0 L44 34 L4 0 Z'} fill={bg} /></svg>
@@ -81,7 +81,7 @@ const Burst: React.FC<{x: number; y: number; k: number; text: string; t: number}
 );
 
 // ---------- layered "paper theatre" room; day 0 = blue night, 1 = warm morning ----------
-const mixc = (k: number, a: string, b: string, m?: string) => m ? interpolateColors(k, [0, 0.5, 1], [a, m, b]) : interpolateColors(k, [0, 1], [a, b]);
+export const mixc = (k: number, a: string, b: string, m?: string) => m ? interpolateColors(k, [0, 0.5, 1], [a, m, b]) : interpolateColors(k, [0, 1], [a, b]);
 const Room: React.FC<{day?: number; red?: number; pan?: number; win?: number}> = ({day = 0, red = 0, pan = 0, win = 760}) => {
   const w1 = mixc(red, mixc(day, '#27426d', '#fde3b0', '#b5d6f0'), '#5b2b3c'), w2 = mixc(red, mixc(day, '#1d3458', '#fbd08a', '#8dbbe2'), '#451f30');
   return (
@@ -125,7 +125,7 @@ const Swallow: React.FC<{t: number; f: number; fps: number; at: number; go: numb
   const g = ramp(t, go, go + 0.6, io);
   return g >= 1 ? null : <Note x={interpolate(g, [0, 1], [x, BX])} y={interpolate(g, [0, 1], [y, BY - 130]) - Math.sin(g * Math.PI) * 130} k={pop(f, at, fps) * (1 - g * 0.65)} rot={g * 25} text={text} size={size} />;
 };
-const PARTNER: Look = {skin: '#dba67e', hair: '#3b2a20', shirt: '#e0a83c', pants: '#2b3a52', style: 'curly'};
+export const PARTNER: Look = {skin: '#dba67e', hair: '#3b2a20', shirt: '#e0a83c', pants: '#2b3a52', style: 'curly'};
 const WORRY: Pose = {...NEUTRAL, brow: 0.9, mouth: -0.3};
 const TIREDP: Pose = {...NEUTRAL, sh: [4, 4], el: [-6, -6], brow: 0.9, mouth: -0.4, headDrop: 12, headTilt: 5, eyes: 0.5};
 const SMILE: Pose = {...NEUTRAL, brow: 0.8, mouth: 0.5};       // smiles, but the brows give her away
