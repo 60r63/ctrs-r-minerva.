@@ -18,7 +18,7 @@ export const mix = (a: Pose, b: Pose, k: number): Pose => {
     lean: l(a.lean, b.lean), brow: l(a.brow, b.brow), mouth: l(a.mouth, b.mouth), eyes: l(a.eyes, b.eyes), back: k < 0.5 ? a.back : b.back};
 };
 
-export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob'; shoes?: string};
+export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob' | 'pigtails' | 'long'; shoes?: string; skirt?: string; tie?: string};
 
 const shade = (c: string, k = 0.18) => interpolateColors(k, [0, 1], [c, '#000000']);
 const WOUND = 'M160 262 L174 280 L164 293 L182 312 L171 328 L184 346';
@@ -82,10 +82,28 @@ const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
       return <CurlyHair c={c} />;
     case 'neat':
       return <path d="M94 142 Q91 67 150 67 Q209 67 206 142 Q203 106 187 97 Q150 89 114 98 Q99 108 94 142 Z" fill={c} />;
+    case 'pigtails':
+    case 'long':
+      return <g>
+        <path d="M92 156 Q84 64 150 64 Q216 64 208 156 Q204 122 186 96 Q152 108 114 101 Q98 122 92 156 Z" fill={c} />
+        <path d="M186 96 Q174 80 152 74" stroke={lighten(c, 0.18)} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} />
+      </g>;
     case 'bob':
     default:
       return <path d="M88 186 Q80 66 150 66 Q220 66 212 186 Q206 186 202 180 Q204 124 182 104 Q150 120 116 104 Q96 124 98 180 Q94 186 88 186 Z" fill={c} />;
   }
+};
+
+// hair that hangs behind the head (drawn before neck and torso)
+const HairBack: React.FC<{look: Look}> = ({look}) => {
+  const c = look.hair;
+  if (look.style === 'pigtails') return <g>{[-1, 1].map((k) => (
+    <g key={k} transform={`translate(${150 + k * 56} 150)`}>
+      <path d={`M0 -14 Q${k * 34} -20 ${k * 36} 18 Q${k * 34} 56 ${k * 16} 70 Q${k * 2} 50 ${k * 2} 20 Z`} fill={c} />
+      <circle cx={k * 5} cy={-6} r={8} fill={look.tie ?? '#f4c55a'} />
+    </g>))}</g>;
+  if (look.style === 'long') return <path d="M90 130 Q74 214 88 262 Q104 288 126 270 L174 270 Q196 288 212 262 Q226 214 210 130 Z" fill={c} />;
+  return null;
 };
 
 // a hand with palm, thumb and a hint of fingers, pointing down its local +y axis; thumb on the +x side
@@ -130,10 +148,10 @@ const Arm: React.FC<{x: number; flip: boolean; sh: number; el: number; look: Loo
 
 type Props = {
   x: number; y: number; scale: number; op: number; gray?: number; pose: Pose; look: Look; blink?: number; breath?: number;
-  wound?: {heal: number; pulse: number; strength: number}; armor?: number; glow?: number; spikes?: number; rage?: number; t?: number; headScale?: number; lookX?: number; sit?: number; holdR?: React.ReactNode;
+  wound?: {heal: number; pulse: number; strength: number}; armor?: number; glow?: number; spikes?: number; rage?: number; t?: number; headScale?: number; lookX?: number; sit?: number; holdR?: React.ReactNode; holdFront?: React.ReactNode;
 };
 
-export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, blink = 0, breath = 0, wound, armor = 0, glow = 0, spikes = 0, rage = 0, t = 0, headScale = 1, lookX = 0, sit = 0, holdR}) => {
+export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, blink = 0, breath = 0, wound, armor = 0, glow = 0, spikes = 0, rage = 0, t = 0, headScale = 1, lookX = 0, sit = 0, holdR, holdFront}) => {
   const W = 300, H = 620;
   const p = pose;
   const front = [p.sh[0] < -5 || p.el[0] < -60, p.sh[1] < -5 || p.el[1] < -60];
@@ -182,6 +200,8 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
           </g>
         );
       })}
+      {!p.back && <g transform={`translate(0 ${p.headDrop}) rotate(${p.headTilt} 150 205) translate(150 200) scale(${headScale}) translate(-150 -200)`}><HairBack look={look} /></g>}
+      {look.skirt && <path d="M92 396 L208 396 L226 486 Q150 500 74 486 Z" fill={look.skirt} />}
       {!front[0] && armL}{!front[1] && armR}
       {/* neck + torso */}
       <path d="M130 182 C132 204 131 212 118 226 L182 226 C169 212 168 204 170 182 Z" fill={look.skin} />
@@ -207,7 +227,7 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
                 <g key={ex}>
                   <ellipse cx={ex + lookX} cy={ey} rx={6} ry={ry} fill="#2a2320" />
                   {eyeOpen > 0.35 && <circle cx={ex + lookX + 2} cy={ey - ry * 0.4} r={1.9} fill="#ffffff" opacity={0.95} />}
-                  {look.style === 'bob' && eyeOpen > 0.2 && <path d={`M${ex + (i ? 5 : -5)} ${ey - ry + 1} l${i ? 5 : -5} -4`} stroke="#2a2320" strokeWidth={2.4} strokeLinecap="round" />}
+                  {['bob', 'pigtails', 'long'].includes(look.style) && eyeOpen > 0.2 && <path d={`M${ex + (i ? 5 : -5)} ${ey - ry + 1} l${i ? 5 : -5} -4`} stroke="#2a2320" strokeWidth={2.4} strokeLinecap="round" />}
                   {eyeOpen < 0.35 && <path d={`M${ex - 7} ${ey} Q${ex} ${ey + 4} ${ex + 7} ${ey}`} stroke="#2a2320" strokeWidth={2.6} fill="none" strokeLinecap="round" />}
                 </g>
               );
@@ -236,6 +256,7 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
 
   const topLayer = (
     <g>
+      {holdFront}
       {front[1] && armR}{front[0] && armL}
       {holdR && (() => {
         const r = Math.PI / 180, a = p.sh[1] * r, b = (p.sh[1] + p.el[1]) * r;

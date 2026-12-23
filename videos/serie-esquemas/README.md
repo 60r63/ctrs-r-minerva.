@@ -28,3 +28,8 @@ npx remotion render src/index.ts Heridas6 out/video.mp4
 
 Después se mezcla la música y los efectos, se normaliza a −14 LUFS y se exporta para Reels
 con `kajisho5/ffmpeg-skill` (`audio.py`, `loudness.py`, `export.py --preset reels`).
+
+## La caja (subyugación)
+- Video: `la_caja_v1.mp4` · Portada: `la_caja_portada.png`
+- Voz: `voces/05-caja_camila.mp3` · Música y efectos: `audio/synth_caja.py`
+- Composiciones de Remotion: `LaCaja` y `CajaPortada` (`remotion/src/serie/LaCaja.tsx`)
