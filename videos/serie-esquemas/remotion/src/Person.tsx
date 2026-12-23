@@ -18,7 +18,7 @@ export const mix = (a: Pose, b: Pose, k: number): Pose => {
     lean: l(a.lean, b.lean), brow: l(a.brow, b.brow), mouth: l(a.mouth, b.mouth), eyes: l(a.eyes, b.eyes), back: k < 0.5 ? a.back : b.back};
 };
 
-export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob'};
+export type Look = {skin: string; hair: string; shirt: string; pants: string; style: 'short' | 'curly' | 'neat' | 'bob'; shoes?: string};
 
 const shade = (c: string, k = 0.18) => interpolateColors(k, [0, 1], [c, '#000000']);
 const WOUND = 'M160 262 L174 280 L164 293 L182 312 L171 328 L184 346';
@@ -55,10 +55,10 @@ const Arm: React.FC<{x: number; flip: boolean; sh: number; el: number; look: Loo
 
 type Props = {
   x: number; y: number; scale: number; op: number; gray?: number; pose: Pose; look: Look; blink?: number; breath?: number;
-  wound?: {heal: number; pulse: number; strength: number}; armor?: number; glow?: number; spikes?: number; rage?: number; t?: number; headScale?: number; lookX?: number;
+  wound?: {heal: number; pulse: number; strength: number}; armor?: number; glow?: number; spikes?: number; rage?: number; t?: number; headScale?: number; lookX?: number; sit?: number; holdR?: React.ReactNode;
 };
 
-export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, blink = 0, breath = 0, wound, armor = 0, glow = 0, spikes = 0, rage = 0, t = 0, headScale = 1, lookX = 0}) => {
+export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, blink = 0, breath = 0, wound, armor = 0, glow = 0, spikes = 0, rage = 0, t = 0, headScale = 1, lookX = 0, sit = 0, holdR}) => {
   const W = 300, H = 620;
   const p = pose;
   const front = [p.sh[0] < -5 || p.el[0] < -60, p.sh[1] < -5 || p.el[1] < -60];
@@ -85,13 +85,28 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
   const body = (
     <g>
       {thorns}
-      {/* legs */}
-      {[-1, 1].map((s, i) => (
-        <g key={s} transform={`rotate(${p.leg[i]} ${150 + s * 24} 392)`}>
-          <rect x={150 + s * 24 - 21} y={384} width={42} height={196} rx={19} fill={look.pants} />
-          <ellipse cx={150 + s * 28} cy={588} rx={29} ry={13} fill="#1c2127" />
-        </g>
-      ))}
+      {/* legs (sit: 0 standing .. 1 seated, front view: short foreshortened thighs + shins down to the floor) */}
+      {[-1, 1].map((s, i) => {
+        const hx = 150 + s * 24, fx = 150 + s * (28 + sit * 6);
+        const thighH = 196 - sit * 156, footUp = sit * 46;
+        return (
+          <g key={s} transform={`rotate(${p.leg[i] * (1 - sit)} ${hx} 392)`}>
+            {sit < 0.98 && <rect x={hx - 21} y={384} width={42} height={196 * (1 - sit)} rx={19} fill={look.pants} opacity={1 - sit} />}
+            {sit > 0.02 && <g opacity={sit}>
+              <rect x={hx - 26 + s * 4} y={384} width={52} height={thighH + 14} rx={24} fill={look.pants} />
+              <ellipse cx={hx + s * 4} cy={384 + thighH + 4} rx={25} ry={17} fill={shade(look.pants, 0.12)} />
+              <rect x={fx - 20} y={384 + thighH} width={40} height={580 - footUp - 384 - thighH} rx={18} fill={look.pants} />
+            </g>}
+            <g transform={`translate(${fx} ${-footUp})`}>
+              <path d="M-31 594 Q-32 566 -6 562 L6 562 Q32 566 31 594 Z" fill={look.shoes ?? '#2d333b'} />
+              <path d="M-24 576 Q0 568 24 576" stroke="#ffffff" strokeWidth={2.5} fill="none" opacity={0.18} />
+              <path d="M-9 568 L9 572 M-9 574 L9 578 M9 568 L-9 572" stroke="#f3f1ea" strokeWidth={2.6} strokeLinecap="round" opacity={0.85} />
+              <rect x={-34} y={589} width={68} height={10} rx={5} fill="#e9e5dc" />
+              <rect x={-34} y={596} width={68} height={3} rx={1.5} fill="#bdb8ad" />
+            </g>
+          </g>
+        );
+      })}
       {!front[0] && armL}{!front[1] && armR}
       {/* neck + torso */}
       <rect x={135} y={186} width={30} height={46} rx={11} fill={skinD} />
@@ -110,15 +125,31 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
           <g>
             <circle cx={120} cy={160} r={9} fill="#e88a7a" opacity={0.28} />
             <circle cx={180} cy={160} r={9} fill="#e88a7a" opacity={0.28} />
-            {[130, 170].map((ex, i) => (
-              <ellipse key={ex} cx={ex + lookX} cy={142 + p.headDrop * 0.1} rx={5.5} ry={7 * eyeOpen} fill="#2a2320" />
-            ))}
+            {[130, 170].map((ex, i) => {
+              const ey = 142 + p.headDrop * 0.1, ry = 7.5 * eyeOpen;
+              return (
+                <g key={ex}>
+                  <ellipse cx={ex + lookX} cy={ey} rx={6} ry={ry} fill="#2a2320" />
+                  {eyeOpen > 0.35 && <circle cx={ex + lookX + 2} cy={ey - ry * 0.4} r={1.9} fill="#ffffff" opacity={0.95} />}
+                  {look.style === 'bob' && eyeOpen > 0.2 && <path d={`M${ex + (i ? 5 : -5)} ${ey - ry + 1} l${i ? 5 : -5} -4`} stroke="#2a2320" strokeWidth={2.4} strokeLinecap="round" />}
+                  {eyeOpen < 0.35 && <path d={`M${ex - 7} ${ey} Q${ex} ${ey + 4} ${ex + 7} ${ey}`} stroke="#2a2320" strokeWidth={2.6} fill="none" strokeLinecap="round" />}
+                </g>
+              );
+            })}
             {[-1, 1].map((s) => {
               const b = browY(s);
-              return <path key={s} d={`M${150 + s * 34} ${b.outer} L${150 + s * 12} ${b.inner}`} stroke={shade(look.hair, 0.1)} strokeWidth={5} strokeLinecap="round" />;
+              return <path key={s} d={`M${150 + s * 35} ${b.outer + 1} Q${150 + s * 24} ${(b.outer + b.inner) / 2 - 3} ${150 + s * 12} ${b.inner}`}
+                stroke={shade(look.hair, 0.1)} strokeWidth={6} fill="none" strokeLinecap="round" />;
             })}
-            <path d="M150 148 Q145 162 152 164" stroke={skinD} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-            <path d={`M136 ${180 - p.mouth * 2} Q150 ${180 + p.mouth * 10} 164 ${180 - p.mouth * 2}`} stroke="#8a4a3c" strokeWidth={4.5} fill="none" strokeLinecap="round" />
+            <path d="M151 146 Q145 159 148 164 Q152 167 157 164" stroke={skinD} strokeWidth={3.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <ellipse cx={150} cy={163} rx={7} ry={3} fill={skinD} opacity={0.25} />
+            {(() => {
+              const m = p.mouth, y = 180;
+              return <g>
+                <path d={`M137 ${y - m * 2} Q150 ${y + m * 9 + 5} 163 ${y - m * 2} Q150 ${y + m * 9 - 1} 137 ${y - m * 2} Z`} fill="#c9746a" opacity={0.85} />
+                <path d={`M136 ${y - m * 2} Q143 ${y - 2 + m * 4} 150 ${y + m * 4} Q157 ${y - 2 + m * 4} 164 ${y - m * 2}`} stroke="#7a3a2e" strokeWidth={3.6} fill="none" strokeLinecap="round" />
+              </g>;
+            })()}
           </g>
         )}
         <Hair look={look} back={p.back} />
@@ -129,6 +160,11 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
   const topLayer = (
     <g>
       {front[1] && armR}{front[0] && armL}
+      {holdR && (() => {
+        const r = Math.PI / 180, a = p.sh[1] * r, b = (p.sh[1] + p.el[1]) * r;
+        const hx = 214 + 88 * Math.sin(a) + 82 * Math.sin(b), hy = 238 + 88 * Math.cos(a) + 82 * Math.cos(b);
+        return <g><g transform={`translate(${hx} ${hy})`}>{holdR}</g><ellipse cx={hx} cy={hy} rx={21} ry={23} fill={look.skin} /></g>;
+      })()}
       {armor > 0 && (
         <g opacity={armor} transform={`translate(150 320) scale(${0.8 + 0.32 * armor}) translate(-150 -320)`}>
           <polygon points="58,236 108,200 192,200 242,236 238,420 62,420" fill="#76818a" stroke="#aab4bc" strokeWidth={8} strokeLinejoin="round" opacity={0.93} />

@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, interpolate, interpolateColors, Easing} from 'remotion';
 import {Person, Pose, NEUTRAL, mix, Look} from '../Person';
+import {RunnerSide} from '../Side';
 import {C, ramp, pop, out, io, FONT, Captions, Hook, EndCard, buildCaptions, loadFont, Vignette} from './common';
 import TIMES from './ep04_words.json';
 
@@ -29,7 +30,7 @@ const DOWN: Pose = {...NEUTRAL, sh: [7, 60], el: [-6, -30], brow: 1, mouth: -0.7
 const TIRED: Pose = {...NEUTRAL, sh: [14, 14], el: [-20, -20], brow: 0.7, mouth: -0.3, headDrop: 12, lean: 3};
 const WORK: Pose = {...NEUTRAL, sh: [-14, -14], el: [-70, -70], brow: 0.2, mouth: 0.3, headDrop: 8};
 const CRIT: Pose = {...WORK, brow: -0.4, mouth: -0.5, headDrop: 14, headTilt: 4};
-const SIT: Pose = {...NEUTRAL, sh: [20, 20], el: [-40, -40], leg: [-70, -70], brow: 0.1, mouth: 0.5, headTilt: -6, eyes: 0.6};
+const SIT: Pose = {...NEUTRAL, sh: [16, 16], el: [-50, -50], leg: [-3, 3], brow: 0.1, mouth: 0.5, headTilt: -6, eyes: 0.6};
 const TENSE: Pose = {...SIT, brow: 1, mouth: -0.6, eyes: 1, headTilt: 0, headDrop: -4};
 const PROUD: Pose = {...HAPPY, sh: [7, 40], el: [-6, -90]};
 const SHY: Pose = {...NEUTRAL, sh: [-8, -8], el: [-30, -30], brow: 0.6, mouth: -0.2, headTilt: 8, headDrop: 8, eyes: 0.6};
@@ -41,6 +42,16 @@ const run = (p: Pose, t: number, k: number, hz = 2.6): Pose => {
 };
 
 // ---------- props ----------
+// small exam sheet drawn inside a character's svg, gripped at its lower-left corner
+const HeldSheet: React.FC<{nine?: number; circle?: number; star?: number; rot?: number; k?: number}> = ({nine = 1, circle = 0, star = 0, rot = 12, k = 0.42}) => (
+  <g transform={`rotate(${rot}) scale(${k}) translate(-40 -360)`}>
+    <rect width={300} height={390} rx={14} fill="#ffffff" stroke="#d6e2ee" strokeWidth={4} />
+    {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={30} y={40 + i * 26} width={i % 2 ? 150 : 200} height={9} rx={4} fill={MIST} />)}
+    <g transform={`translate(205 240) scale(${nine}) rotate(-8)`}><text x={0} y={0} textAnchor="middle" dominantBaseline="central" fontFamily={FONT} fontWeight={900} fontSize={150} fill={RED}>9</text></g>
+    {circle > 0 && <ellipse cx={180} cy={240} rx={105} ry={88} fill="none" stroke={RED} strokeWidth={8} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - circle} transform="rotate(-14 180 240)" strokeLinecap="round" />}
+    {star > 0 && <g transform={`translate(80 120) scale(${star})`}><polygon points={new Array(10).fill(0).map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 24 : 54; return `${Math.cos(a) * r},${Math.sin(a) * r}`; }).join(' ')} fill={YEL} stroke="#d99a1a" strokeWidth={5} strokeLinejoin="round" /></g>}
+  </g>
+);
 const Paper: React.FC<{x: number; y: number; w: number; rot?: number; nine?: number; circle?: number; ghost?: number; star?: number}> = ({x, y, w, rot = 0, nine = 1, circle = 0, ghost = 0, star = 0}) => (
   <div style={{position: 'absolute', left: x - w / 2, top: y - w * 0.65, width: w, height: w * 1.3, transform: `rotate(${rot}deg)`, filter: 'drop-shadow(0 10px 16px rgba(10,40,80,0.28))'}}>
     <svg viewBox="0 0 300 390" width="100%" height="100%" style={{overflow: 'visible'}}>
@@ -143,8 +154,10 @@ export const MetaSeMueve: React.FC = () => {
     scene = (
       <AbsoluteFill>
         <Room />
-        <Person x={x} y={G + Math.abs(Math.sin(t * Math.PI * 3)) * -14 * runK} scale={sc} headScale={1.35} look={KID} pose={pose} blink={blink} breath={breath} op={1} />
-        <Paper x={x + 112 + runK * 40} y={G - 475 + runK * 10} w={200} rot={10 + runK * 10} nine={0.2 + 0.8 * p9} />
+        <Person x={x} y={G} scale={sc} headScale={1.35} look={KID} pose={mix(HAPPY, SHOW, ramp(t, 0.3, 0.8))} blink={blink} breath={breath} op={runK > 0.5 ? 0 : 1}
+          holdR={<HeldSheet nine={0.2 + 0.8 * p9} rot={-8 + Math.sin(t * 3) * 3} k={0.5} />} />
+        {runK > 0.5 && <RunnerSide x={x} y={G} scale={sc} headScale={1.35} look={KID} t={t} hz={3} amp={ramp(t, 1.6, 2.0)} mood={0.8} armUp={1}
+          hold={<HeldSheet rot={4 + Math.sin(t * 6 * Math.PI) * 6} k={0.5} />} />}
         <Hook f={f} fps={fps} plain={['¿Nada', 'de', 'lo', 'que', 'haces', 'es']} hot={['suficiente?']} hide={ramp(t, 2.6, 3.0)} top={200} />
       </AbsoluteFill>
     );
@@ -157,8 +170,8 @@ export const MetaSeMueve: React.FC = () => {
       <AbsoluteFill style={{opacity: fadeIn(B[1])}}>
         <Room dim={sad * 0.4} />
         <Person x={880} y={G + 140} scale={2.15} look={PARENT} pose={{...NEUTRAL, sh: [40 + circ * 10, 7], el: [-50, -6], brow: -0.2, mouth: -0.3, headDrop: 10}} blink={blink} op={1} />
-        <Person x={340} y={G} scale={0.72} headScale={1.35} look={KID} pose={mix(SHOW, DOWN, sad)} blink={blink} breath={breath} op={1} />
-        <Paper x={480} y={560 + sad * 260} w={330 - sad * 90} rot={8 - sad * 16} circle={circ} ghost={ghost} />
+        <Person x={340} y={G} scale={0.72} headScale={1.35} look={KID} pose={mix(SHOW, DOWN, sad)} blink={blink} breath={breath} op={1}
+          holdR={<HeldSheet circle={circ} rot={-6 + sad * 40} k={0.95} />} />
         <Vignette k={0.2 + sad * 0.3} />
       </AbsoluteFill>
     );
@@ -176,7 +189,7 @@ export const MetaSeMueve: React.FC = () => {
     scene = (
       <AbsoluteFill style={{opacity: fadeIn(B[2])}}>
         <Track scroll={scroll} finish={finish} />
-        <Person x={440} y={G + Math.abs(Math.sin(t * Math.PI * 2.8)) * -16} scale={sc} headScale={1.35 - 0.35 * grow} look={lookMix(grow)} pose={pose} blink={blink} op={1} />
+        <RunnerSide x={440} y={G} scale={sc} headScale={1.35 - 0.35 * grow} look={lookMix(grow)} t={t} hz={2.8} mood={0.5 - strain * 1.1} lean={7 + strain * 4} />
         {drop > 0 && <div style={{position: 'absolute', left: 530, top: G - 600 * sc + drop * 60, fontSize: 60, opacity: 1 - drop}}>💧</div>}
       </AbsoluteFill>
     );
@@ -229,11 +242,11 @@ export const MetaSeMueve: React.FC = () => {
       <AbsoluteFill style={{opacity: fadeIn(B[5])}}>
         <Room wall="#eaf2fa" dim={guilt * 0.3} />
         <svg width={1080} height={1920} style={{position: 'absolute'}}>
-          <rect x={170} y={G - 330} width={740} height={240} rx={40} fill="#5f8fc0" />
-          <rect x={130} y={G - 210} width={820} height={170} rx={36} fill="#4f7fb2" />
+          <rect x={170} y={G - 360} width={740} height={260} rx={40} fill="#5f8fc0" />
+          <rect x={130} y={G - 165} width={820} height={125} rx={36} fill="#4f7fb2" />
           <rect x={190} y={G - 40} width={30} height={40} fill="#3b5f86" /><rect x={860} y={G - 40} width={30} height={40} fill="#3b5f86" />
         </svg>
-        <Person x={540} y={G - 120 - guilt * 20} scale={0.95} look={ADULT} pose={mix(SIT, TENSE, guilt)} blink={blink} breath={breath} op={1} />
+        <Person x={540} y={G + 42 - guilt * 8} scale={0.95} sit={1} look={ADULT} pose={mix(SIT, TENSE, guilt)} blink={blink} breath={breath} op={1} />
         <div style={{position: 'absolute', left: 560, top: 150, width: 420, padding: '26px 34px', background: '#fff', borderRadius: 22, fontFamily: FONT,
           boxShadow: '0 14px 30px rgba(10,40,80,0.25)', transform: `scale(${listK}) rotate(${-3 + Math.sin(t * 5) * 1.5}deg)`, opacity: Math.min(1, listK * 1.5)}}>
           {['Pendientes', '☐  ', '☐  ', '☐  '].map((s, i) => <div key={i} style={{fontSize: i ? 50 : 46, fontWeight: 800, color: i ? NAVY : RED, margin: '6px 0'}}>
@@ -251,10 +264,22 @@ export const MetaSeMueve: React.FC = () => {
         <Room />
         <Person x={300} y={G} scale={0.95} look={{...PARENT, shirt: '#e08a3c', style: 'bob', hair: '#6b3b23', skin: '#e6b993'}} pose={{...HAPPY, sh: [7, 70 - give * 30], el: [-6, -60]}} blink={blink} op={1} />
         <Person x={760} y={G} scale={1.0} look={ADULT} pose={mix({...PROUD, mouth: 0.4}, SHY, hide)} blink={blink} breath={breath} op={1} />
-        <div style={{position: 'absolute', left: 560 + give * 150 - hide * 60, top: G - 470 + hide * 160, width: 140, height: 200, transform: `scale(${1 - hide * 0.55}) rotate(${hide * 25}deg)`, opacity: 1 - hide * 0.6}}>
-          <svg viewBox="0 0 140 200"><path d="M40 0 L70 80 L100 0" stroke={SKY} strokeWidth={20} fill="none" />
-            <circle cx={70} cy={130} r={58} fill={YEL} stroke="#d99a1a" strokeWidth={8} /><text x={70} y={132} textAnchor="middle" dominantBaseline="central" fontFamily={FONT} fontWeight={900} fontSize={56} fill="#b07a12">1</text></svg>
-        </div>
+        {(() => {
+          // medal: from the colleague's hand -> hung on his chest -> he takes it off and hides it at his side
+          const hx = 760, neckY = G - 600 + 226;
+          const chestX = hx, chestY = G - 600 + 318;
+          const mx = interpolate(give, [0, 1], [420, chestX]) + hide * 95, my = interpolate(give, [0, 1], [G - 470, chestY]) + hide * 150;
+          const hung = give * (1 - hide);
+          const r = 40 * (1 - hide * 0.35);
+          return (
+            <svg width={1080} height={1920} style={{position: 'absolute', opacity: 1 - hide * 0.5}}>
+              {hung > 0.02 && <path d={`M${hx - 34} ${neckY} L${mx - 10} ${my - r + 4} M${hx + 34} ${neckY} L${mx + 10} ${my - r + 4}`} stroke={SKY} strokeWidth={14} strokeLinecap="round" opacity={hung} />}
+              {give < 1 && <path d={`M${mx - 26} ${my - r - 50} L${mx} ${my - r + 4} L${mx + 26} ${my - r - 50}`} stroke={SKY} strokeWidth={14} fill="none" strokeLinecap="round" opacity={1 - give} />}
+              <circle cx={mx} cy={my} r={r} fill={YEL} stroke="#d99a1a" strokeWidth={7} />
+              <text x={mx} y={my + 2} textAnchor="middle" dominantBaseline="central" fontFamily={FONT} fontWeight={900} fontSize={r * 0.95} fill="#b07a12">1</text>
+            </svg>
+          );
+        })()}
         {claps.map((c, i) => { const k = pop(f, c, fps) * (1 - ramp(t, c + 0.5, c + 0.9));
           return <div key={i} style={{position: 'absolute', left: 140 + (i % 3) * 120, top: G - 820 - i * 40, fontSize: 70, opacity: k, transform: `scale(${k})`}}>👏</div>; })}
       </AbsoluteFill>
@@ -278,7 +303,7 @@ export const MetaSeMueve: React.FC = () => {
           <div style={{position: 'absolute', left: 0, width: '100%', top: -96, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 64, color: NAVY, opacity: fill > 0 ? 1 : 0}}>
             {Math.round(fill * 100 * (1 - jump * 0.06))}%</div>
         </div>
-        <Person x={540} y={G + 30} scale={0.78} look={ADULT} pose={run(mix({...NEUTRAL, brow: 0.6, mouth: -0.2}, TIRED, strain), t, 0.6 + 0.4 * ramp(t, 25.3, 25.8), 2.4)} blink={blink} op={ramp(t, 25.0, 25.4)} />
+        <RunnerSide x={540} y={G + 30} scale={0.78} look={ADULT} t={t} hz={2.4} amp={0.6 + 0.4 * ramp(t, 25.3, 25.8)} mood={0.2 - strain} lean={7 + strain * 5} op={ramp(t, 25.0, 25.4)} />
       </AbsoluteFill>
     );
   } else if (t < B[9]) {
@@ -289,10 +314,11 @@ export const MetaSeMueve: React.FC = () => {
     scene = (
       <AbsoluteFill style={{opacity: fadeIn(B[8])}}>
         <Track scroll={(t - B[8]) * (1 - stop)} finish={1400} dusk={ramp(t, B[8], 34.5) * 0.8} />
-        <Person x={620} y={G} scale={1.04} look={ADULT} pose={mix(run(TIRED, t, 1 - stop, 2.6), {...TIRED, headDrop: 4 * (1 - look), brow: 0.6 - look * 0.4, mouth: -0.2 + look * 0.3, headTilt: look * 10}, stop)}
-          blink={blink} breath={breath * (1 + (1 - look))} op={1} lookX={-look * 8} />
-        {kidK > 0.01 && <Person x={290} y={G + (1 - kidK) * 100} scale={0.72} headScale={1.35} look={KID} pose={{...SHOW, sh: [7, 110], mouth: 0.1, brow: 0.6}} blink={blink} op={Math.min(1, kidK * 1.4)} lookX={6} />}
-        {kidK > 0.01 && <Paper x={385} y={G - 520} w={170} rot={12} nine={1} circle={1} />}
+        {stop < 1 && <RunnerSide x={620} y={G} scale={1.04} look={ADULT} t={t} hz={2.6} amp={1 - stop} mood={-0.3} lean={9} op={1 - ramp(t, 29.6, 29.9)} />}
+        <Person x={620} y={G} scale={1.04} look={ADULT} op={ramp(t, 29.6, 29.9)} pose={mix(run(TIRED, t, 1 - stop, 2.6), {...TIRED, headDrop: 4 * (1 - look), brow: 0.6 - look * 0.4, mouth: -0.2 + look * 0.3, headTilt: look * 10}, stop)}
+          blink={blink} breath={breath * (1 + (1 - look))} lookX={-look * 8} />
+        {kidK > 0.01 && <Person x={290} y={G + (1 - kidK) * 100} scale={0.72} headScale={1.35} look={KID} pose={{...SHOW, sh: [7, 110], mouth: 0.1, brow: 0.6}} blink={blink} op={Math.min(1, kidK * 1.4)} lookX={6}
+          holdR={<HeldSheet circle={1} rot={4} k={0.55} />} />}
       </AbsoluteFill>
     );
   } else {
@@ -307,8 +333,8 @@ export const MetaSeMueve: React.FC = () => {
         <Track scroll={0} finish={1300 - ribbon * 760} dusk={0.8} />
         <AbsoluteFill style={{background: 'radial-gradient(circle at 45% 55%, rgba(255,214,120,0.45), transparent 55%)', opacity: warm}} />
         <Person x={640} y={G} scale={1.04} look={ADULT} pose={mix({...WARM, sh: [7, 30], el: [-6, -100]}, WARM, you)} blink={blink} breath={breath} op={1} lookX={-8} glow={you * 0.3} />
-        <Person x={330} y={G} scale={0.72} headScale={1.35} look={KID} pose={mix({...NEUTRAL, sh: [7, 100], el: [-6, -30], mouth: 0.2 + star * 0.4, brow: 0.3}, {...HAPPY, sh: [7, 20], el: [-6, -6]}, you)} blink={blink} op={1} lookX={6} />
-        <Paper x={470 + you * 40} y={G - 520 + you * 60} w={190} rot={8} nine={1} circle={1 - erase} star={star} />
+        <Person x={330} y={G} scale={0.72} headScale={1.35} look={KID} pose={mix({...NEUTRAL, sh: [7, 100], el: [-6, -30], mouth: 0.2 + star * 0.4, brow: 0.3}, {...HAPPY, sh: [7, 20], el: [-6, -6]}, you)} blink={blink} op={1} lookX={6}
+          holdR={<HeldSheet circle={1 - erase} star={star} rot={6 - you * 20} k={0.6} />} />
       </AbsoluteFill>
     );
   }
