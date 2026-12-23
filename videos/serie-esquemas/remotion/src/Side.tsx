@@ -75,13 +75,13 @@ export const RunnerSide: React.FC<{x: number; y: number; scale: number; look: Lo
           {/* head */}
           <g transform={`translate(152 200) rotate(${Math.sin(ph - 0.6) * 2.5 * amp} 152 200) scale(${headScale}) translate(-152 -200)`}>
             {/* one continuous profile: forehead, nose, lips, chin, jaw, skull */}
-            <path d="M152 78 C184 78 201 96 200 122 C199 129 198 132 200 137 C204 146 210 152 213 158 C215 163 210 166 203 166 C201 169 202 171 205 174 C209 177 208 180 203 181 C208 183 208 188 203 190 C199 191 199 193 199 195 C199 202 191 206 181 205 C161 204 140 199 124 186 C108 174 100 158 100 140 C100 104 120 78 152 78 Z" fill={look.skin} />
+            <path d="M152 78 C184 78 201 96 200 122 C199 129 198 132 200 137 C204 146 210 152 213 158 C215 163 209 166 201 166 C199 169 199 172 200 175 C201 178 200 180 198 181 C200 183 199 187 197 188 C195 190 196 192 196 194 C195 201 189 205 180 205 C161 204 140 199 124 186 C108 174 100 158 100 140 C100 104 120 78 152 78 Z" fill={look.skin} />
                         <path d="M204 162 Q207 159 210 162" stroke={shade(look.skin, 0.25)} strokeWidth={2.2} fill="none" strokeLinecap="round" />
             <ellipse cx={186} cy={138} rx={5.5} ry={7} fill="#2a2320" />
             <circle cx={188} cy={135} r={1.8} fill="#fff" />
             <path d={`M174 ${120 - m * 3} L196 ${118 + m * 2}`} stroke={shade(hair, 0.1)} strokeWidth={5.5} strokeLinecap="round" />
-            <path d="M196 178 C200 174 204 174 206 176 C208 178 207 180 203 181 C208 183 207 188 203 189 C199 189 197 185 194 181 Z" fill="#b8685c" opacity={0.55} />
-            <path d={`M204 181 Q195 ${182 + m * 3} ${186 - m * 2} ${180 - m * 5}`} stroke="#7a3a2e" strokeWidth={3} fill="none" strokeLinecap="round" />
+            <path d="M190 180 Q196 174 200 176 Q201 179 198 181 Q200 184 197 187 Q192 187 188 182 Z" fill="#b8685c" opacity={0.32} />
+            <path d={`M198 181 Q190 ${182 + m * 3} ${182 - m * 2} ${180 - m * 5}`} stroke="#7a3a2e" strokeWidth={3} fill="none" strokeLinecap="round" />
             <circle cx={176} cy={160} r={8} fill="#e88a7a" opacity={0.25} />
 {look.style === 'curly'
               ? <CurlyHair c={hair} side />
