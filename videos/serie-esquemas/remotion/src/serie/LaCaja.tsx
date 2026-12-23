@@ -5,11 +5,11 @@ import {C, ramp, pop, out, io, FONT, Captions, Hook, EndCard, buildCaptions, loa
 import TIMES from './ep05_words.json';
 
 export const CAJA_END = 53.2;
-const DEF = [36.1, 37.7, 41.1, 42.75, 44.42, 47.92], SHIFT = 2.52;   // definition block, in voice time; scenes after it run SHIFT seconds later
-export const CAJA_DUR = CAJA_END + SHIFT + 4.0;
+const DEF = [36.1, 37.7, 41.1, 42.75, 44.42, 47.92], INS = [22.6, 26.45], GAP = 3.84, LAST = 54.36, SHIFT = 5.06;   // definition block, in voice time; scenes after it run SHIFT seconds later
+export const CAJA_DUR = CAJA_END + SHIFT + GAP + 4.0;
 const WORDS = buildCaptions(['Cuando Ana era niña', 'y decía «no quiero»,', 'en su casa se enojaban con ella.', 'Entonces pensó:', '«mejor me callo».', 'Y empezó a guardar en una caja', 'todo lo que quería decir.',
-  'Ana ya creció,', 'pero sigue llenando esa caja.', 'Está muy cansada,', 'pero dice que sí,', 'para que no se molesten.', 'Quiere tacos,', 'pero dice: «lo que tú quieras».', 'Su pareja decide todo,', 'y ella no opina.',
-  'Algo le duele,', 'y dice: «no pasa nada».', 'Hasta que un día', 'ya no cabe nada más…', '¡y explota!', 'Y le da miedo:', '«¿y si ahora me dejan?».', '¿Te pasa como a Ana?', 'En psicología se llama', 'esquema de subyugación:', 'cedes el control a los demás', 'porque te sientes obligado,', 'para evitar', 'que se molesten,', 'te castiguen', 'o te dejen.', 'Pero hoy puedes decir «no»,', 'aunque a alguien no le guste.', 'Lo que tú quieres', 'también importa.'], TIMES as number[][]);
+  'Ana ya creció,', 'pero sigue llenando esa caja.', 'Está muy cansada,', 'pero dice que sí,', 'para que no se molesten.', 'Quiere tacos,', 'pero dice: «lo que tú quieras».', 'No está de acuerdo,', 'pero dice: «sí, tienes razón».', 'Su pareja decide todo,', 'y ella no opina.',
+  'Algo le duele,', 'y dice: «no pasa nada».', 'Hasta que un día', 'ya no cabe nada más…', '¡y explota!', 'Y le da miedo:', '«¿y si ahora me dejan?».', '¿Te pasa como a Ana?', 'En psicología se llama', 'esquema de subyugación:', 'cedes el control a los demás', 'porque te sientes obligado,', 'para evitar', 'que se molesten,', 'te castiguen', 'o te dejen.', 'Pero ahora puedes aprender', 'a decir «no»', 'y a expresar lo que necesitas,', 'aunque a alguien no le guste.', 'Lo que tú quieres', 'también importa.'], TIMES as number[][]);
 
 const NAVY = '#124e86', SKY = '#2b8fd8', YEL = '#f9cf62', RED = '#e2483d', CREAM = '#fff6e0';
 const G = 1170;
@@ -134,7 +134,7 @@ const STOP: Pose = {...NEUTRAL, sh: [7, 58], el: [-6, 120], open: [false, true]}
 
 export const LaCaja: React.FC = () => {
   loadFont();
-  const F = useCurrentFrame(); const {fps} = useVideoConfig(); const T = F / fps, late = T >= DEF[5], t = late ? T - SHIFT : T, f = t * fps;
+  const F = useCurrentFrame(); const {fps} = useVideoConfig(); const R = F / fps, ins = R >= INS[0] && R < INS[1], T = R < INS[1] ? R : R - GAP, late = T >= LAST, t = late ? T - SHIFT : T, f = t * fps;
   const blink = (() => { const m = (t + 0.6) % 3.1; return m < 0.13 ? Math.sin((m / 0.13) * Math.PI) : 0; })();
   const breath = Math.sin(t * 2.2);
   const B = [0, 3.2, 5.4, 8.05, 11.95, 15.25, 19.4, 22.6, 25.9, 28.95, 33.2, 36.1, 38.8, 42.15, 45.4, 49.3];
@@ -175,6 +175,23 @@ export const LaCaja: React.FC = () => {
       scene = <AbsoluteFill><Room day={0.5 - press * 0.25} win={-60} />
         <Person {...base} x={200 + press * 35} y={G} scale={1.04 + press * 0.08} look={PARTNER} pose={{...ASK, brow: -0.3 * press, mouth: 0.6 - press * 0.7}} lookX={5} /><Person {...base} x={890 - press * 35} y={G} scale={1.06 + press * 0.08} look={FRIEND} pose={{...HAPPY, brow: -0.3 * press, mouth: 0.6 - press * 0.7, sh: [34, 7], el: [42, -6], open: [true, false]}} lookX={-5} />
         <Person {...base} x={545} y={G + n * 3} scale={1.04 - press * 0.08} look={WOMAN} pose={{...HB, brow: 0.7 + press * 0.3, mouth: 0.1 - press * 0.45, headDrop: press * 9, lean: Math.sin(T * 7) * 1.5}} holdFront={boxes(n)} /></AbsoluteFill>;
+    } else if (T >= DEF[5] && T < 50.75) {
+      // says no, kindly
+      const no = pop(f, 49.55, fps, {damping: 11, stiffness: 170, mass: 0.7});
+      scene = <AbsoluteFill><Room day={0.5} win={425} /><StageBox x={BX} y={BY} k={BK} open={1} glow={0.35} lock={0} />
+        <Person {...base} x={210} y={G} scale={0.98} look={COLLEAGUE} pose={mix(ASK, {...CALM, sh: [7, 14]}, ramp(T, 50.0, 50.4))} lookX={5} />
+        <Person {...base} x={560} y={G} scale={1.08} look={WOMAN} pose={mix(CALM, {...HAPPY, mouth: 0.35, sh: STOP.sh, el: STOP.el, open: STOP.open, headTilt: -3}, Math.min(1, no))} lookX={-4} />
+        <Say x={250} y={500} k={pop(f, 48.15, fps) * (1 - ramp(T, 49.4, 49.55))} text="¿Me ayudas?" side={1} />
+        <Say x={600} y={450} k={Math.min(1.1, no)} text="Hoy no puedo" side={-1} bg={YEL} size={60} /></AbsoluteFill>;
+    } else if (T >= DEF[5]) {
+      // says what she wants; someone dislikes it and she stays calm
+      const say = pop(f, 51.25, fps, {damping: 11, stiffness: 170, mass: 0.7}), ugh = ramp(T, 52.65, 53.0);
+      scene = <AbsoluteFill><Room day={0.5} win={160} /><StageBox x={BX} y={BY} k={BK} open={1} glow={0.35} lock={0} />
+        <Person {...base} x={210} y={G} scale={1.04} look={PARTNER} pose={mix({...ASK}, {...NEUTRAL, sh: [30, 30], el: [-95, -95], brow: -0.4, mouth: -0.45}, ugh)} lookX={5} />
+        <Person {...base} x={560} y={G} scale={1.08} look={WOMAN} pose={mix(CALM, {...HAPPY, mouth: 0.75 - ugh * 0.35, sh: [30, 7], el: [-104, -6], headTilt: -3}, Math.min(1, say))} lookX={-4 + ugh * 4} />
+        <Say x={215} y={575} k={pop(f, 50.8, fps) * (1 - ramp(T, 52.45, 52.65))} text="¿Pizza?" side={1} />
+        <Say x={660} y={430} k={Math.min(1.1, say)} text="Yo quiero tacos 🌮" side={-1} bg={YEL} size={54} />
+        {ugh > 0 && <Say x={215} y={575} k={pop(f, 52.8, fps)} text="Mmm…" side={1} />}</AbsoluteFill>;
     } else {
       // it is fear: three things she is afraid of
       const at = [45.1, 46.1, 47.1];
@@ -184,6 +201,15 @@ export const LaCaja: React.FC = () => {
           <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920}}><Person {...base} x={146 + go * 100} y={i === 2 ? 470 : 660} scale={(i === 2 ? 0.68 : 0.98) - go * 0.16} look={q.l} pose={q.p} op={1 - go * 0.5} /></div></div>; })}
         <Person {...base} x={540 + Math.sin(T * 38) * 2.5} y={G} scale={0.86} look={WOMAN} pose={{...HB, brow: 1, mouth: -0.45, headDrop: 6 + 5 * ramp(T, 45, 47.3)}} lookX={T < 46.1 ? -5 : T < 47.1 ? 0 : 5} holdFront={<g transform="translate(150 392)"><Box glow={0.3} /></g>} /><Vignette k={0.35} /></AbsoluteFill>;
     }
+  } else if (ins) {
+    // disagrees, but goes along
+    const nod = ramp(t, 24.95, 25.2);
+    scene = <AbsoluteFill><Room day={0.5} win={-250} />{corner(4, 25.85, 0.5)}
+      <Person {...base} x={215} y={G} scale={1.02} look={FRIEND} pose={{...HAPPY, sh: [7, 30], el: [-6, 50 + Math.sin(t * 6) * 10], open: [false, true]}} lookX={5} />
+      <Person {...base} x={560} y={G} scale={1.05} look={WOMAN} pose={mix({...WORRY, brow: -0.25, mouth: -0.4, sh: [7, 28], el: [-6, -100], headTilt: 4}, {...SMILE, headDrop: nod * Math.max(0, Math.sin((t - 25) * 9)) * 9}, nod)} lookX={-4} />
+      <Say x={270} y={500} k={pop(f, 22.7, fps) * (1 - ramp(t, 24.6, 24.8))} text="Así es mejor, ¿no?" side={1} size={42} />
+      <Say x={610} y={490} k={pop(f, 24.9, fps)} text="Sí, tienes razón" side={-1} size={50} />
+      <Swallow t={t} f={f} fps={fps} at={23.1} go={25.25} x={825} y={535} text="No estoy de acuerdo" size={36} /></AbsoluteFill>;
   } else if (t < B[1]) {
     // little Ana says what she wants
     const no = pop(f, 2.1, fps, {damping: 10, stiffness: 170, mass: 0.7});
@@ -246,7 +272,7 @@ export const LaCaja: React.FC = () => {
   } else if (t < B[8]) {
     // the partner decides everything
     const mute = ramp(t, 24.5, 24.8);
-    scene = <AbsoluteFill style={{opacity: fade(B[7])}}><Room day={0.5} win={160} />{corner(4, 25.45, 1)}
+    scene = <AbsoluteFill style={{opacity: fade(B[7])}}><Room day={0.5} win={160} />{corner(4.5, 25.45, 0.5)}
       <Person {...base} x={230} y={G} scale={1.06} look={PARTNER} pose={{...HAPPY, sh: [7, 32], el: [-6, 46 + Math.sin(t * 6) * 14], open: [false, true], mouth: 0.5 + 0.4 * Math.sin(t * 13)}} lookX={5} />
       <Person {...base} x={590} y={G} scale={1.0 - mute * 0.03} look={WOMAN} pose={mix({...CALM, mouth: 0.5, brow: 0.3}, {...WORRY, headDrop: 10, headTilt: 5, mouth: -0.2}, mute)} lookX={-5} />
       {(['Vamos al cine', 'Yo elijo la casa', 'Y nos vamos el lunes'] as const).map((w, i) => <Say key={i} x={[270, 320, 380][i]} y={[560, 450, 340][i]} k={pop(f, [22.75, 23.35, 23.95][i], fps)} text={w} size={40} side={1} />)}
@@ -280,16 +306,6 @@ export const LaCaja: React.FC = () => {
       <Person {...base} x={540} y={G + 30} scale={1.15} look={WOMAN} pose={mix({...WORRY, mouth: -0.5}, {...SHRINK, sh: [22, 22], el: [-70, -70]}, ramp(t, 33.6, 34.2))} lookX={Math.sin(t * 2.5) * 4} />
       <Say x={540} y={420} k={pop(f, 34.5, fps)} text="¿Y si me dejan?" side={1} size={56} />
       <Vignette k={0.55} /></AbsoluteFill>;
-  } else if (t < B[15]) {
-    // a kind, firm no - someone dislikes it, and she is fine
-    const no = pop(f, 47.15, fps, {damping: 11, stiffness: 170, mass: 0.7}), ugh = ramp(t, 47.9, 48.25);
-    scene = <AbsoluteFill><Room day={0.5} win={425} />
-      <StageBox x={BX} y={BY} k={BK} open={1} glow={0.35} lock={0} />
-      <Person {...base} x={210} y={G} scale={0.98} look={COLLEAGUE} pose={mix(ASK, {...NEUTRAL, sh: [30, 30], el: [-95, -95], brow: -0.5, mouth: -0.5}, ugh)} lookX={5} />
-      <Person {...base} x={560} y={G} scale={1.08} look={WOMAN} pose={mix(CALM, {...HAPPY, mouth: 0.5, sh: STOP.sh, el: STOP.el, open: STOP.open, headTilt: -3}, Math.min(1, no))} lookX={-4 + ugh * 4} />
-      <Say x={250} y={500} k={pop(f, 45.7, fps) * (1 - ramp(t, 47.75, 47.95))} text="¿Me ayudas?" side={1} />
-      <Say x={640} y={450} k={Math.min(1.1, no)} text="Hoy no puedo" side={-1} bg={YEL} size={56} />
-      {ugh > 0 && <Say x={210} y={530} k={pop(f, 48.05, fps)} text="Mmm…" side={1} />}</AbsoluteFill>;
   } else {
     // she gives the girl her voice back
     const op = pop(f, 49.55, fps, {damping: 12, stiffness: 140, mass: 0.8}), rise = ramp(t, 49.6, 50.7, out), day = 0.5 + 0.5 * ramp(t, 49.6, 51.2, io), full = pop(f, 50.95, fps, {damping: 9, stiffness: 140, mass: 0.7});
@@ -303,9 +319,9 @@ export const LaCaja: React.FC = () => {
       <Voice x={interpolate(rise, [0, 1], [800, 600])} y={interpolate(rise, [0, 1], [G - 300, 420])} k={0.2 + rise * 0.7 + Math.min(1.1, full) * 0.6} t={t} op={Math.min(1, op * 1.5)} /></AbsoluteFill>;
   }
   return <AbsoluteFill style={{background: '#1d3458', fontFamily: FONT}}>{scene}
-    <Wipe t={T} at={B[4]} /><Wipe t={T} at={DEF[5]} />
-    <Captions t={T} words={WORDS} end={52.4 + SHIFT} top={1225} left={70} width={860} />
-    <EndCard t={t} f={f} fps={fps} end={CAJA_END} /><Audio src={staticFile('ep05_caja.mp3')} /></AbsoluteFill>;
+    <Wipe t={R} at={B[4]} /><Wipe t={R} at={DEF[5] + GAP} />
+    <Captions t={R} words={WORDS} end={61.1} top={1225} left={70} width={860} />
+    {late && <EndCard t={t} f={f} fps={fps} end={CAJA_END} />}<Audio src={staticFile('ep05_caja.mp3')} /></AbsoluteFill>;
 };
 
 export const CajaPortada: React.FC = () => { loadFont(); return (

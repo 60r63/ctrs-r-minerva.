@@ -1,8 +1,8 @@
 """Synthesize a soft music bed and sound effects for the 'Tres hermanos' video (28 s, 48 kHz)."""
 import numpy as np, wave, sys
-SR = 48000; DUR = 59.8; D_ = 2.52; N = int(SR * DUR)
+SR = 48000; DUR = 66.3; SH = 0.0; N = int(SR * DUR)
 # story time (original voice) -> new time (Camila voice)
-def M(x): return x
+def M(x): return x + SH
 rng = np.random.default_rng(7)
 def tt(n): return np.arange(n) / SR
 def note(f): return 440.0 * 2 ** ((f - 69) / 12)   # midi -> Hz
@@ -87,8 +87,9 @@ M2 = [74, 0, 77, 81, 0, 0, 77, 0, 74, 70, 0, 0, 74, 0, 79, 77, 0, 0, 76, 0, 73, 
 waltz(0.05, 3.7, F, M1); pad(0, 3.7, [53, 60, 65, 69], 0.04)
 pad(3.75, 8.1, [38, 50, 57, 62, 65], 0.13, 1200)
 waltz(5.5, 12.0, D, M2, 0.75); pad(8.0, 12.0, [46, 58, 62, 65], 0.08, 1400)
-waltz(12.0, 29.0, D, M2, 0.95)                                       # same tune again, in minor, each time she stays quiet
-for k in range(6): pad(12 + k * 2.9, 15 + k * 2.9, D[k % 4], 0.05 + k * 0.008, 1500)
+waltz(12.0, 32.84, D, M2, 0.95)                                       # same tune again, in minor, each time she stays quiet
+for k in range(7): pad(12 + k * 2.9, 15 + k * 2.9, D[k % 4], 0.05 + k * 0.008, 1500)
+SH = 3.84                                                             # an extra example pushes the rest back
 pad(29.0, 32.1, [38, 45, 50, 51, 57], 0.17, 1600)                     # it no longer fits
 t0, gap = 29.0, 0.62
 while t0 < 32.05: thump(t0, 52, 0.55); mus += fx; fx[:] = 0; t0 += gap; gap = max(0.2, gap * 0.87)
@@ -97,12 +98,13 @@ for x_, m_ in [(33.8, 76), (34.6, 72), (35.4, 69), (36.4, 74), (37.2, 72), (38.0
 pad(38.8, 41.2, [48, 55, 60, 64, 67], 0.10, 1800)
 waltz(41.1, 44.4, D, M2, 0.8); pad(41.1, 44.5, [46, 58, 62, 65], 0.07, 1500)
 pad(44.4, 48.1, [38, 45, 50, 51, 57], 0.15, 1300)
-waltz(45.45+D_, 49.3+D_, F, M1, 0.9); pad(45.4+D_, 49.4+D_, [46, 58, 62, 65, 69], 0.08, 2200)
-waltz(49.3+D_, 56.2+D_, F, M1, 1.15); pad(49.3+D_, 53.4+D_, [53, 60, 65, 69, 72], 0.14, 2800); pad(53.3+D_, 56.4+D_, [53, 60, 65, 69, 77], 0.11, 2600)
+waltz(47.97, 54.4, F, M1, 0.9); pad(47.9, 54.5, [46, 58, 62, 65, 69], 0.08, 2200)
+waltz(54.4, 61.4, F, M1, 1.15); pad(54.4, 58.5, [53, 60, 65, 69, 72], 0.14, 2800); pad(58.4, 61.6, [53, 60, 65, 69, 77], 0.11, 2600)
 mus = reverb(mus, 2.4, 0.33)
 mus *= np.clip(np.minimum(tt(N) / 0.3, (DUR - tt(N)) / 1.6), 0, 1)
 fx = np.zeros((2, N))
 
+SH = 0.0
 def swallow(at, land):
     popd(at, 850, 0.2); whoosh(land - 0.55, 0.5, 0.14, 400, 3000); thump(land, 95, 0.35, 0.18); popd(land + 0.2, 240, 0.16)
 popd(2.1, 700, 0.25); chime(2.15, [81, 84], 0.05, 0.06)
@@ -117,6 +119,8 @@ chime(12.4, [77, 81, 84], 0.04, 0.08); thump(14.4, 95, 0.35, 0.18)
 popd(16.35, 600, 0.15); swallow(15.55, 18.75); popd(17.35, 350, 0.2)
 for a in (17.6, 17.9, 18.2): thump(a, 110, 0.25, 0.12)
 popd(19.5, 600, 0.15); swallow(19.85, 22.1); popd(21.25, 380, 0.18)
+popd(22.7, 600, 0.15); swallow(23.1, 25.85); popd(24.9, 380, 0.18)
+SH = 3.84
 for a in (22.75, 23.35, 23.95): popd(a, 620, 0.17)
 swallow(24.3, 25.45)
 thump(26.3, 60, 0.4); popd(26.32, 300, 0.2); popd(27.75, 380, 0.18); swallow(27.95, 28.6)
@@ -132,9 +136,10 @@ for a_ in (42.9, 43.2, 43.45, 43.75): thump(a_, 110, 0.25, 0.12)
 thump(44.45, 50, 0.5, 0.45)
 for a_ in (45.1, 46.1, 47.1): thump(a_, 60, 0.35); popd(a_ + 0.02, 300, 0.18)
 whoosh(47.67, 0.5, 0.22, 600, 6000)
-popd(48.22, 600, 0.15); popd(49.67, 760, 0.25); chime(49.72, [77, 81, 84], 0.06, 0.07); popd(50.57, 300, 0.14)
-popd(52.07, 420, 0.2); whoosh(52.12, 1.1, 0.18, 300, 4000); chime(53.47, [77, 81, 84, 89, 93], 0.09, 0.08)
-whoosh(55.52, 0.5, 0.18)
+popd(48.15, 600, 0.15); popd(49.55, 760, 0.25); chime(49.6, [77, 81, 84], 0.06, 0.07)
+popd(50.8, 600, 0.15); popd(51.25, 800, 0.25); chime(51.3, [81, 84, 89], 0.06, 0.07); popd(52.8, 300, 0.14)
+popd(54.61, 420, 0.2); whoosh(54.66, 1.1, 0.18, 300, 4000); chime(56.01, [77, 81, 84, 89, 93], 0.09, 0.08)
+whoosh(58.06, 0.5, 0.18)
 fx = reverb(fx, 1.4, 0.2)
 
 def write(path, st, peak):
