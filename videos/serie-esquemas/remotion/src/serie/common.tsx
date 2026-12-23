@@ -26,14 +26,14 @@ export const buildCaptions = (chunks: string[], times: number[][]) => {
   return words;
 };
 
-export const Captions: React.FC<{t: number; words: Word[][]; end: number; top?: number; big?: number[]}> = ({t, words, end, top = 1390, big = []}) => {
+export const Captions: React.FC<{t: number; words: Word[][]; end: number; top?: number; big?: number[]; left?: number; width?: number}> = ({t, words, end, top = 1390, big = [], left = 70, width = 940}) => {
   const {fps} = useVideoConfig();
   const ci = words.findIndex((c, i) => t >= c[0].s - 0.1 && t < (words[i + 1]?.[0].s ?? 99) - 0.1);
   if (ci < 0 || t > end) return null;
   const c = words[ci];
   const inS = spring({frame: (t - (c[0].s - 0.1)) * fps, fps, config: {damping: 16, stiffness: 160, mass: 0.7}});
   return (
-    <div style={{position: 'absolute', top, left: 70, width: 940, display: 'flex', justifyContent: 'center', opacity: inS, transform: `translateY(${(1 - inS) * 34}px)`}}>
+    <div style={{position: 'absolute', top, left, width, display: 'flex', justifyContent: 'center', opacity: inS, transform: `translateY(${(1 - inS) * 34}px)`}}>
       <div style={{textAlign: 'center', lineHeight: 1.22, fontSize: big.includes(ci) ? 76 : 64, fontWeight: 800, fontFamily: FONT,
         padding: '14px 26px', borderRadius: 28, background: 'rgba(8,14,22,0.58)'}}>
         {c.map((w, i) => {
