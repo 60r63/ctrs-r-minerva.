@@ -56,15 +56,16 @@ export const CurlyHair: React.FC<{c: string; side?: boolean}> = ({c, side}) => {
     const d = wavy(top, 7, 150, 116) + ' ' + fringe.map(([x, y], i) => (i === 0 ? `L${x} ${y}` : `Q${(x + fringe[i - 1][0]) / 2} ${Math.max(y, fringe[i - 1][1]) + 7} ${x} ${y}`)).join(' ') + ' Z';
     return (
       <g>
-        <path d="M94 156 Q92 132 100 120 L106 124 Q99 138 100 156 Z M206 156 Q208 132 200 120 L194 124 Q201 138 200 156 Z" fill={c} opacity={0.8} />
+        <path d="M95 112 Q91 138 98 162 Q105 146 108 118 Z M205 112 Q209 138 202 162 Q195 146 192 118 Z" fill={c} />
         <path d={d} fill={c} />
       </g>
     );
   }
-  // profile, facing right
-  const top = arcPts(150, 120, 60, 54, 150, 345, 13);
-  const front: [number, number][] = [[208, 106], [202, 118], [194, 108], [186, 116], [176, 104], [164, 110], [150, 102], [138, 116], [128, 128], [124, 150], [118, 176], [110, 186]];
-  const d = wavy(top, 7, 150, 120) + ' ' + front.map(([x, y], i) => (i === 0 ? `L${x} ${y}` : `Q${(x + front[i - 1][0]) / 2 + 3} ${(y + front[i - 1][1]) / 2 + 5} ${x} ${y}`)).join(' ') + ' L98 176 Q94 160 98 146 Z';
+  // profile, facing right: volume on top, back follows the skull and tapers at the nape, short sideburn before the ear
+  const top = arcPts(150, 120, 58, 54, 178, 345, 12);
+  const front: [number, number][] = [[208, 106], [202, 118], [194, 108], [186, 116], [176, 104], [166, 111]];
+  const d = wavy(top, 7, 150, 120) + ' ' + front.map(([x, y], i) => (i === 0 ? `L${x} ${y}` : `Q${(x + front[i - 1][0]) / 2 + 3} ${(y + front[i - 1][1]) / 2 + 5} ${x} ${y}`)).join(' ')
+    + ' Q156 116 154 128 Q153 142 149 152 Q146 140 143 133 Q134 126 127 136 Q123 146 125 162 Q124 178 122 190 Q106 178 100 158 Q95 142 92 122 Z';
   return (
     <g>
       <path d={d} fill={c} />
@@ -99,6 +100,14 @@ export const Hand: React.FC<{skin: string; r?: number}> = ({skin, r = 1}) => {
     </g>
   );
 };
+
+// thumb only: drawn over a held object while the rest of the hand stays behind it
+export const Thumb: React.FC<{skin: string}> = ({skin}) => (
+  <g>
+    <path d="M9 3 Q13 12 9 25" stroke={shade(skin, 0.28)} strokeWidth={15} fill="none" strokeLinecap="round" />
+    <path d="M9 1 Q13 12 9 25" stroke={skin} strokeWidth={12} fill="none" strokeLinecap="round" />
+  </g>
+);
 
 // arm drawn as one smooth curve (shoulder -> elbow -> wrist) so the elbow bends softly instead of like a wooden joint
 const Arm: React.FC<{x: number; flip: boolean; sh: number; el: number; look: Look}> = ({x, flip, sh, el, look}) => {
@@ -229,8 +238,11 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
       {front[1] && armR}{front[0] && armL}
       {holdR && (() => {
         const r = Math.PI / 180, a = p.sh[1] * r, b = (p.sh[1] + p.el[1]) * r;
-        const hx = 214 + 88 * Math.sin(a) + 82 * Math.sin(b), hy = 238 + 88 * Math.cos(a) + 82 * Math.cos(b);
-        return <g><g transform={`translate(${hx} ${hy})`}>{holdR}</g><g transform={`translate(${hx} ${hy - 8}) scale(-1 1) rotate(${p.sh[1] + p.el[1]})`}><Hand skin={look.skin} r={1.05} /></g></g>;
+        const hx = 214 + 88 * Math.sin(a) + 74 * Math.sin(b), hy = 238 + 88 * Math.cos(a) + 74 * Math.cos(b);
+        return <g>
+          <g transform={`translate(${hx + 11 * Math.sin(b)} ${hy + 11 * Math.cos(b)})`}>{holdR}</g>
+          <g transform={`translate(${hx} ${hy}) scale(-1 1) rotate(${p.sh[1] + p.el[1]})`}><Thumb skin={look.skin} /></g>
+        </g>;
       })()}
       {armor > 0 && (
         <g opacity={armor} transform={`translate(150 320) scale(${0.8 + 0.32 * armor}) translate(-150 -320)`}>

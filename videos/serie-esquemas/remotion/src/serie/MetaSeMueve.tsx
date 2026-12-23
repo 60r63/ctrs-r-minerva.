@@ -42,9 +42,9 @@ const run = (p: Pose, t: number, k: number, hz = 2.6): Pose => {
 };
 
 // ---------- props ----------
-// small exam sheet drawn inside a character's svg, gripped at its lower-left corner
+// small exam sheet drawn inside a character's svg, gripped by its left edge (origin = grip point)
 const HeldSheet: React.FC<{nine?: number; circle?: number; star?: number; rot?: number; k?: number}> = ({nine = 1, circle = 0, star = 0, rot = 12, k = 0.42}) => (
-  <g transform={`rotate(${rot}) scale(${k}) translate(-40 -360)`}>
+  <g transform={`rotate(${rot}) scale(${k}) translate(0 -290)`}>
     <rect width={300} height={390} rx={14} fill="#ffffff" stroke="#d6e2ee" strokeWidth={4} />
     {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={30} y={40 + i * 26} width={i % 2 ? 150 : 200} height={9} rx={4} fill={MIST} />)}
     <g transform={`translate(205 240) scale(${nine}) rotate(-8)`}><text x={0} y={0} textAnchor="middle" dominantBaseline="central" fontFamily={FONT} fontWeight={900} fontSize={150} fill={RED}>9</text></g>
@@ -169,9 +169,9 @@ export const MetaSeMueve: React.FC = () => {
     scene = (
       <AbsoluteFill style={{opacity: fadeIn(B[1])}}>
         <Room dim={sad * 0.4} />
-        <Person x={880} y={G + 140} scale={2.15} look={PARENT} pose={{...NEUTRAL, sh: [40 + circ * 10, 7], el: [-50, -6], brow: -0.2, mouth: -0.3, headDrop: 10}} blink={blink} op={1} />
+        <Person x={880} y={G + 140} scale={2.15} look={PARENT} pose={{...NEUTRAL, sh: [(40 + circ * 10) * (1 - sad) + 9 * sad, 7], el: [-50 + sad * 42, -6], brow: -0.2, mouth: -0.3, headDrop: 10}} blink={blink} op={1} />
         <Person x={340} y={G} scale={0.72} headScale={1.35} look={KID} pose={mix(SHOW, DOWN, sad)} blink={blink} breath={breath} op={1}
-          holdR={<HeldSheet circle={circ} rot={-6 + sad * 40} k={0.95} />} />
+          holdR={<HeldSheet circle={circ} rot={-6 + sad * 24} k={0.85} />} />
         <Vignette k={0.2 + sad * 0.3} />
       </AbsoluteFill>
     );
@@ -314,11 +314,11 @@ export const MetaSeMueve: React.FC = () => {
     scene = (
       <AbsoluteFill style={{opacity: fadeIn(B[8])}}>
         <Track scroll={(t - B[8]) * (1 - stop)} finish={1400} dusk={ramp(t, B[8], 34.5) * 0.8} />
-        {stop < 1 && <RunnerSide x={620} y={G} scale={1.04} look={ADULT} t={t} hz={2.6} amp={1 - stop} mood={-0.3} lean={9} op={1 - ramp(t, 29.6, 29.9)} />}
-        <Person x={620} y={G} scale={1.04} look={ADULT} op={ramp(t, 29.6, 29.9)} pose={mix(run(TIRED, t, 1 - stop, 2.6), {...TIRED, headDrop: 4 * (1 - look), brow: 0.6 - look * 0.4, mouth: -0.2 + look * 0.3, headTilt: look * 10}, stop)}
+        {stop < 1 && <RunnerSide x={690} y={G} scale={1.04} look={ADULT} t={t} hz={2.6} amp={1 - stop} mood={-0.3} lean={9} op={1 - ramp(t, 29.6, 29.9)} />}
+        <Person x={690} y={G} scale={1.04} look={ADULT} op={ramp(t, 29.6, 29.9)} pose={mix(run(TIRED, t, 1 - stop, 2.6), {...TIRED, headDrop: 4 * (1 - look), brow: 0.6 - look * 0.4, mouth: -0.2 + look * 0.3, headTilt: look * -8}, stop)}
           blink={blink} breath={breath * (1 + (1 - look))} lookX={-look * 8} />
-        {kidK > 0.01 && <Person x={290} y={G + (1 - kidK) * 100} scale={0.72} headScale={1.35} look={KID} pose={{...SHOW, sh: [7, 110], mouth: 0.1, brow: 0.6}} blink={blink} op={Math.min(1, kidK * 1.4)} lookX={6}
-          holdR={<HeldSheet circle={1} rot={4} k={0.55} />} />}
+        {kidK > 0.01 && <Person x={230} y={G + (1 - kidK) * 100} scale={0.72} headScale={1.35} look={KID} pose={{...SHOW, sh: [7, 110], mouth: 0.1, brow: 0.6}} blink={blink} op={Math.min(1, kidK * 1.4)} lookX={6}
+          holdR={<HeldSheet circle={1} rot={2} k={0.6} />} />}
       </AbsoluteFill>
     );
   } else {
@@ -329,12 +329,20 @@ export const MetaSeMueve: React.FC = () => {
     const warm = ramp(t, 34.5, 38.5);
     const ribbon = ramp(t, 37.4, 38.4, out);
     scene = (
-      <AbsoluteFill style={{opacity: fadeIn(B[9])}}>
-        <Track scroll={0} finish={1300 - ribbon * 760} dusk={0.8} />
+      <AbsoluteFill>
+        <Track scroll={0} finish={1300 - ribbon * 470} dusk={0.8} />
         <AbsoluteFill style={{background: 'radial-gradient(circle at 45% 55%, rgba(255,214,120,0.45), transparent 55%)', opacity: warm}} />
-        <Person x={640} y={G} scale={1.04} look={ADULT} pose={mix({...WARM, sh: [7, 30], el: [-6, -100]}, WARM, you)} blink={blink} breath={breath} op={1} lookX={-8} glow={you * 0.3} />
-        <Person x={330} y={G} scale={0.72} headScale={1.35} look={KID} pose={mix({...NEUTRAL, sh: [7, 100], el: [-6, -30], mouth: 0.2 + star * 0.4, brow: 0.3}, {...HAPPY, sh: [7, 20], el: [-6, -6]}, you)} blink={blink} op={1} lookX={6}
-          holdR={<HeldSheet circle={1 - erase} star={star} rot={6 - you * 20} k={0.6} />} />
+        <Person x={230} y={G} scale={0.72} headScale={1.35} look={KID} pose={mix({...SHOW, sh: [7, 110], mouth: 0.1 + star * 0.5, brow: 0.6 - star * 0.4}, {...HAPPY, sh: [7, 24], el: [-6, -8], headTilt: 5}, you)} blink={blink} op={1} lookX={6}
+          holdR={<HeldSheet circle={1 - erase} star={star} rot={2 + you * 6} k={0.6 - you * 0.12} />} />
+        <Person x={690 - you * 205} y={G} scale={1.04} look={ADULT} op={1} lookX={-8} blink={blink} breath={breath} glow={you * 0.3}
+          pose={(() => {
+            const w = Math.sin(you * Math.PI) * Math.sin(t * Math.PI * 4) * 10;                  // small steps as he comes closer
+            const rest: Pose = {...TIRED, brow: 0.2, mouth: 0.1, headTilt: -8, headDrop: 0};
+            const reach: Pose = {...rest, lean: 0, headDrop: 4, sh: [72, 7], el: [6, -6], mouth: 0.5};                 // places the star
+            const hug: Pose = {...rest, lean: 0, sh: [54, 7], el: [-4, -6], mouth: 0.8, headDrop: 6};      // hand on the kid's shoulder
+            const p = mix(mix(rest, reach, ramp(t, 35.1, 35.65)), hug, you);
+            return {...p, leg: [w, -w]};
+          })()} />
       </AbsoluteFill>
     );
   }
@@ -365,9 +373,9 @@ export const MetaPortada: React.FC = () => {
       <svg width={1080} height={1920} style={{position: 'absolute'}}>
         <ellipse cx={540} cy={1500} rx={420} ry={60} fill={NAVY} opacity={0.12} />
       </svg>
-      <Person x={430} y={1500} scale={1.25} headScale={1.35} look={KID} pose={{...SHOW, sh: [7, 150], el: [-6, -20], mouth: 0.6, brow: 0.3}} op={1} />
-      <Paper x={800} y={900} w={250} rot={12} nine={1} circle={1} ghost={1} />
-      <div style={{position: 'absolute', bottom: 170, width: '100%', display: 'flex', justifyContent: 'center'}}>
+      <Person x={430} y={1500} scale={1.25} headScale={1.35} look={KID} pose={{...SHOW, sh: [7, 150], el: [-6, -20], mouth: 0.6, brow: 0.3}} op={1}
+        holdR={<HeldSheet circle={1} rot={6} k={0.56} />} />
+            <div style={{position: 'absolute', bottom: 170, width: '100%', display: 'flex', justifyContent: 'center'}}>
         <div style={{padding: '18px 44px', borderRadius: 50, background: NAVY, color: '#fff', fontSize: 46, fontWeight: 800}}>Estándares inalcanzables</div>
       </div>
     </AbsoluteFill>
