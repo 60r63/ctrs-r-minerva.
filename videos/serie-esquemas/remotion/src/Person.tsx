@@ -42,16 +42,37 @@ const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
   }
 };
 
-const Arm: React.FC<{x: number; flip: boolean; sh: number; el: number; look: Look}> = ({x, flip, sh, el, look}) => (
-  <g transform={`translate(${x} 238) scale(${flip ? -1 : 1} 1) rotate(${sh})`}>
-    <rect x={-17} y={-10} width={34} height={104} rx={17} fill={look.shirt} />
-    <g transform={`translate(0 88) rotate(${el})`}>
-      <rect x={-13} y={-4} width={26} height={80} rx={13} fill={look.skin} />
-      <rect x={-17} y={-8} width={34} height={16} rx={8} fill={shade(look.shirt, 0.12)} />
-      <ellipse cx={0} cy={82} rx={21} ry={23} fill={look.skin} />
+// a hand with palm, thumb and a hint of fingers, pointing down its local +y axis; thumb on the +x side
+export const Hand: React.FC<{skin: string; r?: number}> = ({skin, r = 1}) => {
+  const d = shade(skin, 0.2);
+  return (
+    <g transform={`scale(${r})`}>
+      <ellipse cx={11} cy={2} rx={7} ry={12} fill={skin} transform="rotate(-28 11 2)" />
+      <path d="M-15 -6 Q-17 18 -6 24 Q4 28 12 22 Q17 12 15 -6 Q0 -12 -15 -6 Z" fill={skin} />
+      <path d="M-8 14 L-8 22 M-2 16 L-2 25 M4 15 L4 23" stroke={d} strokeWidth={2} strokeLinecap="round" opacity={0.45} />
+      <path d="M6 -2 Q10 6 6 10" stroke={d} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.4} />
     </g>
-  </g>
-);
+  );
+};
+
+// arm drawn as one smooth curve (shoulder -> elbow -> wrist) so the elbow bends softly instead of like a wooden joint
+const Arm: React.FC<{x: number; flip: boolean; sh: number; el: number; look: Look}> = ({x, flip, sh, el, look}) => {
+  const r = Math.PI / 180;
+  const E = [0, 88];
+  const W = [E[0] - 74 * Math.sin(el * r), E[1] + 74 * Math.cos(el * r)];
+  // control point slightly beyond the elbow keeps the curve passing close to it
+  const Cp = [E[0] * 2 - (W[0] + 0) / 2 * 0.0 + 0, E[1] + 6];
+  const q = (tq: number) => [ (1 - tq) * (1 - tq) * 0 + 2 * (1 - tq) * tq * Cp[0] + tq * tq * W[0], (1 - tq) * (1 - tq) * 0 + 2 * (1 - tq) * tq * Cp[1] + tq * tq * W[1] ];
+  const ts = 0.5, sc1 = [ts * Cp[0], ts * Cp[1]], sEnd = q(ts);
+  return (
+    <g transform={`translate(${x} 238) scale(${flip ? -1 : 1} 1) rotate(${sh})`}>
+      <path d={`M0 -2 Q${Cp[0]} ${Cp[1]} ${W[0]} ${W[1]}`} stroke={look.skin} strokeWidth={25} fill="none" strokeLinecap="round" />
+      <path d={`M0 -2 Q${sc1[0]} ${sc1[1]} ${sEnd[0]} ${sEnd[1]}`} stroke={look.shirt} strokeWidth={34} fill="none" strokeLinecap="round" />
+      <path d={`M${sEnd[0] - 15} ${sEnd[1] - 2} L${sEnd[0] + 15} ${sEnd[1] - 2}`} stroke={shade(look.shirt, 0.12)} strokeWidth={6} strokeLinecap="round" opacity={0.6} />
+      <g transform={`translate(${W[0]} ${W[1]}) rotate(${el})`}><Hand skin={look.skin} /></g>
+    </g>
+  );
+};
 
 type Props = {
   x: number; y: number; scale: number; op: number; gray?: number; pose: Pose; look: Look; blink?: number; breath?: number;
@@ -163,7 +184,7 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
       {holdR && (() => {
         const r = Math.PI / 180, a = p.sh[1] * r, b = (p.sh[1] + p.el[1]) * r;
         const hx = 214 + 88 * Math.sin(a) + 82 * Math.sin(b), hy = 238 + 88 * Math.cos(a) + 82 * Math.cos(b);
-        return <g><g transform={`translate(${hx} ${hy})`}>{holdR}</g><ellipse cx={hx} cy={hy} rx={21} ry={23} fill={look.skin} /></g>;
+        return <g><g transform={`translate(${hx} ${hy})`}>{holdR}</g><g transform={`translate(${hx} ${hy - 8}) scale(-1 1) rotate(${p.sh[1] + p.el[1]})`}><Hand skin={look.skin} r={1.05} /></g></g>;
       })()}
       {armor > 0 && (
         <g opacity={armor} transform={`translate(150 320) scale(${0.8 + 0.32 * armor}) translate(-150 -320)`}>

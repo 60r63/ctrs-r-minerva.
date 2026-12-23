@@ -1,5 +1,6 @@
 import React from 'react';
 import {interpolateColors} from 'remotion';
+import {Hand} from './Person';
 import type {Look} from './Person';
 
 const shade = (c: string, k = 0.18) => interpolateColors(k, [0, 1], [c, '#000000']);
@@ -48,7 +49,7 @@ export const RunnerSide: React.FC<{x: number; y: number; scale: number; look: Lo
       <g key={key}>
         <path d={`M${S[0]} ${S[1]} Q${E[0]} ${E[1]} ${Wr[0]} ${Wr[1]}`} stroke={skin} strokeWidth={22} fill="none" strokeLinecap="round" />
         <path d={`M${S[0]} ${S[1]} L${mid[0]} ${mid[1]}`} stroke={shirt} strokeWidth={31} fill="none" strokeLinecap="round" />
-        <circle cx={Wr[0]} cy={Wr[1]} r={16} fill={skin} />
+        <g transform={`translate(${Wr[0]} ${Wr[1]}) rotate(${a + e})`}><Hand skin={skin} r={0.9} /></g>
       </g>
     );
   };
@@ -81,7 +82,7 @@ export const RunnerSide: React.FC<{x: number; y: number; scale: number; look: Lo
             <circle cx={176} cy={160} r={8} fill="#e88a7a" opacity={0.25} />
             <ellipse cx={136} cy={146} rx={9} ry={14} fill={look.skin} stroke={shade(look.skin, 0.15)} strokeWidth={2} />
             {look.style === 'curly'
-              ? <g>{[[110, 112], [122, 88], [146, 78], [172, 82], [194, 98], [104, 140], [112, 166]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={24} fill={hair} />)}</g>
+              ? <g><path d="M96 170 Q86 84 150 76 Q206 74 206 118 Q186 104 168 108 Q150 112 140 126 Q130 150 128 176 Z" fill={hair} />{[[106, 120], [112, 94], [132, 78], [158, 72], [184, 80], [202, 100], [100, 148], [106, 172], [120, 104], [148, 92]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={i > 7 ? 26 : 22} fill={hair} />)}<circle cx={204} cy={118} r={14} fill={hair} /></g>
               : look.style === 'bob'
                 ? <path d="M100 186 Q88 70 152 72 Q206 74 204 116 Q170 96 150 104 Q130 120 124 150 Q120 176 126 186 Z" fill={hair} />
                 : <path d="M100 150 Q94 74 152 74 Q204 74 204 112 Q176 98 150 104 Q130 108 118 130 Q108 140 100 150 Z" fill={hair} />}
@@ -89,7 +90,7 @@ export const RunnerSide: React.FC<{x: number; y: number; scale: number; look: Lo
           </g>
           {hold && <g transform={`translate(${held[0]} ${held[1]})`}>{hold}</g>}
           {arm(nearA, nearE, look.shirt, look.skin, 'na')}
-          {hold && <circle cx={held[0]} cy={held[1]} r={16} fill={look.skin} />}
+
         </g>
       </svg>
     </div>
