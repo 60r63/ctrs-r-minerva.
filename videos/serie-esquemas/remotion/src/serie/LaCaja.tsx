@@ -5,11 +5,11 @@ import {C, ramp, pop, out, io, FONT, Captions, Hook, EndCard, buildCaptions, loa
 import TIMES from './ep05_words.json';
 
 export const CAJA_END = 53.2;
-export const CAJA_DUR = CAJA_END + 4.0;
+const DEF = [36.1, 37.7, 41.1, 42.75, 44.42, 47.92], SHIFT = 2.52;   // definition block, in voice time; scenes after it run SHIFT seconds later
+export const CAJA_DUR = CAJA_END + SHIFT + 4.0;
 const WORDS = buildCaptions(['Cuando Ana era niña', 'y decía «no quiero»,', 'en su casa se enojaban con ella.', 'Entonces pensó:', '«mejor me callo».', 'Y empezó a guardar en una caja', 'todo lo que quería decir.',
   'Ana ya creció,', 'pero sigue llenando esa caja.', 'Está muy cansada,', 'pero dice que sí,', 'para que no se molesten.', 'Quiere tacos,', 'pero dice: «lo que tú quieras».', 'Su pareja decide todo,', 'y ella no opina.',
-  'Algo le duele,', 'y dice: «no pasa nada».', 'Hasta que un día', 'ya no cabe nada más…', '¡y explota!', 'Y le da miedo:', '«¿y si ahora me dejan?».', '¿Te pasa como a Ana?', 'Callas lo que quieres', 'por miedo a que se enojen,', 'te rechacen', 'o te dejen.',
-  'En psicología se llama', 'esquema de subyugación.', 'Pero hoy puedes decir «no»,', 'aunque a alguien no le guste.', 'Lo que tú quieres', 'también importa.'], TIMES as number[][]);
+  'Algo le duele,', 'y dice: «no pasa nada».', 'Hasta que un día', 'ya no cabe nada más…', '¡y explota!', 'Y le da miedo:', '«¿y si ahora me dejan?».', '¿Te pasa como a Ana?', 'En psicología se llama', 'esquema de subyugación:', 'cedes el control a los demás', 'porque te sientes obligado,', 'para evitar', 'que se molesten,', 'te castiguen', 'o te dejen.', 'Pero hoy puedes decir «no»,', 'aunque a alguien no le guste.', 'Lo que tú quieres', 'también importa.'], TIMES as number[][]);
 
 const NAVY = '#124e86', SKY = '#2b8fd8', YEL = '#f9cf62', RED = '#e2483d', CREAM = '#fff6e0';
 const G = 1170;
@@ -134,7 +134,7 @@ const STOP: Pose = {...NEUTRAL, sh: [7, 58], el: [-6, 120], open: [false, true]}
 
 export const LaCaja: React.FC = () => {
   loadFont();
-  const f = useCurrentFrame(); const {fps} = useVideoConfig(); const t = f / fps;
+  const F = useCurrentFrame(); const {fps} = useVideoConfig(); const T = F / fps, late = T >= DEF[5], t = late ? T - SHIFT : T, f = t * fps;
   const blink = (() => { const m = (t + 0.6) % 3.1; return m < 0.13 ? Math.sin((m / 0.13) * Math.PI) : 0; })();
   const breath = Math.sin(t * 2.2);
   const B = [0, 3.2, 5.4, 8.05, 11.95, 15.25, 19.4, 22.6, 25.9, 28.95, 33.2, 36.1, 38.8, 42.15, 45.4, 49.3];
@@ -147,7 +147,44 @@ export const LaCaja: React.FC = () => {
   };
   let scene: React.ReactNode;
 
-  if (t < B[1]) {
+  if (T >= DEF[0] && !late) {
+    const wheel = (k: number) => <g transform={`scale(${k})`}><circle r={46} fill="none" stroke="#2b3a52" strokeWidth={15} /><path d="M-40 0 H40 M0 0 V40" stroke="#2b3a52" strokeWidth={13} /><circle r={14} fill={YEL} /></g>;
+    const boxes = (n: number) => <g>{PILE.slice(0, 4).map(([c, w, r], i) => { const k = Math.max(0, Math.min(1, n - i)); return <g key={i} opacity={k} transform={`translate(${150 + r} ${392 - i * 31 - (1 - k) * 120}) rotate(${r * 0.5})`}><rect x={-w / 2} y={-29} width={w} height={28} rx={5} fill={c} stroke="#23395d" strokeWidth={2.5} /><path d={`M${-w / 2 + 12} -15 H${w / 2 - 30}`} stroke="#23395d" strokeWidth={3} opacity={0.35} /></g>; })}</g>;
+    if (T < DEF[1]) {
+      const z = ramp(T, DEF[0], DEF[1], (x) => x);
+      scene = <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 38%, #6fa3d8, #1d3458 78%)'}}>
+        <Person {...base} x={540} y={G + 330} scale={1.6 + z * 0.08} look={WOMAN} pose={{...HB, brow: 0.7, mouth: 0.05, headTilt: -4 + z * 6}} holdFront={<g transform="translate(150 392)"><Box glow={0.4} /></g>} /></AbsoluteFill>;
+    } else if (T < DEF[2]) {
+      const a = pop(f, 39.1, fps), k = pop(f, 39.8, fps, {damping: 11, stiffness: 170, mass: 0.7});
+      scene = <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #2f5b96, #16294a 80%)'}}>
+        <StageBox x={540} y={620} k={2.1 * pop(f, 37.8, fps)} glow={0.6} lock={1} />
+        <div style={{position: 'absolute', top: 750, width: '100%', textAlign: 'center', fontFamily: FONT}}>
+          <div style={{fontSize: 58, fontWeight: 700, color: '#bcd6f5', opacity: Math.min(1, a)}}>esquema de</div>
+          <div style={{fontSize: 108, fontWeight: 900, color: YEL, transform: `scale(${0.6 + 0.4 * k})`, opacity: Math.min(1, k)}}>SUBYUGACIÓN</div>
+          <div style={{margin: '18px auto 0', height: 8, borderRadius: 8, background: SKY, width: 760 * ramp(T, 40.1, 40.7, out)}} /></div></AbsoluteFill>;
+    } else if (T < DEF[3]) {
+      // gives up control: hands over the steering wheel
+      const g = ramp(T, 41.35, 42.05, io);
+      scene = <AbsoluteFill><Room day={0.5} win={425} />
+        <Person {...base} x={250} y={G} scale={1.08} look={PARTNER} pose={{...HAPPY, sh: [7, 34], el: [-6, 50], open: [false, true]}} lookX={5} />
+        <Person {...base} x={800} y={G} scale={1.08} look={WOMAN} pose={mix({...SMILE, sh: [34, 7], el: [50, -6], open: [true, false]}, {...SMILE, mouth: 0.2, headDrop: 6}, ramp(T, 41.9, 42.3))} lookX={-5} />
+        <svg width={1080} height={1920} style={{position: 'absolute'}}><g transform={`translate(${interpolate(g, [0, 1], [592, 455])} ${G - 368 - Math.sin(g * Math.PI) * 70}) rotate(${-g * 180})`}>{wheel(1.35)}</g></svg></AbsoluteFill>;
+    } else if (T < DEF[4]) {
+      // feels forced: everyone asks, the pile grows
+      const n = ramp(T, 42.8, 43.9, (x) => x) * 4, press = ramp(T, 43.2, 44.2);
+      scene = <AbsoluteFill><Room day={0.5 - press * 0.25} win={-60} />
+        <Person {...base} x={200 + press * 35} y={G} scale={1.04 + press * 0.08} look={PARTNER} pose={{...ASK, brow: -0.3 * press, mouth: 0.6 - press * 0.7}} lookX={5} /><Person {...base} x={890 - press * 35} y={G} scale={1.06 + press * 0.08} look={FRIEND} pose={{...HAPPY, brow: -0.3 * press, mouth: 0.6 - press * 0.7, sh: [34, 7], el: [42, -6], open: [true, false]}} lookX={-5} />
+        <Person {...base} x={545} y={G + n * 3} scale={1.04 - press * 0.08} look={WOMAN} pose={{...HB, brow: 0.7 + press * 0.3, mouth: 0.1 - press * 0.45, headDrop: press * 9, lean: Math.sin(T * 7) * 1.5}} holdFront={boxes(n)} /></AbsoluteFill>;
+    } else {
+      // it is fear: three things she is afraid of
+      const at = [45.1, 46.1, 47.1];
+      const P = [{l: COLLEAGUE, bg: '#a8632f', p: {...NEUTRAL, sh: [30, 30], el: [-95, -95], brow: -0.8, mouth: -0.7} as Pose}, {l: PARENT, bg: '#7a2f3b', p: AKIMBO}, {l: PARTNER, bg: '#3d6fa6', p: {...CALM, back: true} as Pose}];
+      scene = <AbsoluteFill><Room win={-400} />
+        {P.map((q, i) => { const k = pop(f, at[i], fps, {damping: 13, stiffness: 170, mass: 0.7}), go = i === 2 ? ramp(T, 47.25, 47.92) : 0; return k > 0.01 && <div key={i} style={{position: 'absolute', left: 60 + i * 327, top: 200, width: 306, height: 430, borderRadius: 36, overflow: 'hidden', background: q.bg, border: '7px solid #ffffff', transform: `translateY(${(1 - k) * -60}px) scale(${0.7 + 0.3 * k})`, opacity: Math.min(1, k)}}>
+          <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920}}><Person {...base} x={146 + go * 100} y={i === 2 ? 470 : 660} scale={(i === 2 ? 0.68 : 0.98) - go * 0.16} look={q.l} pose={q.p} op={1 - go * 0.5} /></div></div>; })}
+        <Person {...base} x={540 + Math.sin(T * 38) * 2.5} y={G} scale={0.86} look={WOMAN} pose={{...HB, brow: 1, mouth: -0.45, headDrop: 6 + 5 * ramp(T, 45, 47.3)}} lookX={T < 46.1 ? -5 : T < 47.1 ? 0 : 5} holdFront={<g transform="translate(150 392)"><Box glow={0.3} /></g>} /><Vignette k={0.35} /></AbsoluteFill>;
+    }
+  } else if (t < B[1]) {
     // little Ana says what she wants
     const no = pop(f, 2.1, fps, {damping: 10, stiffness: 170, mass: 0.7});
     scene = <AbsoluteFill><Room win={-90} />
@@ -243,26 +280,6 @@ export const LaCaja: React.FC = () => {
       <Person {...base} x={540} y={G + 30} scale={1.15} look={WOMAN} pose={mix({...WORRY, mouth: -0.5}, {...SHRINK, sh: [22, 22], el: [-70, -70]}, ramp(t, 33.6, 34.2))} lookX={Math.sin(t * 2.5) * 4} />
       <Say x={540} y={420} k={pop(f, 34.5, fps)} text="¿Y si me dejan?" side={1} size={56} />
       <Vignette k={0.55} /></AbsoluteFill>;
-  } else if (t < B[12]) {
-    const z = ramp(t, B[11], B[12], (x) => x);
-    scene = <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 38%, #6fa3d8, #1d3458 78%)'}}>
-      <Person {...base} x={540} y={G + 330} scale={1.6 + z * 0.08} look={WOMAN} pose={{...HB, brow: 0.7, mouth: 0.05, headTilt: -4 + z * 6}} holdFront={<g transform="translate(150 392)"><Box glow={0.4} /></g>} /></AbsoluteFill>;
-  } else if (t < B[13]) {
-    // three fears, one per phrase
-    const at = [39.45, 40.3, 41.2];
-    const P = [{l: PARENT, bg: '#7a2f3b', p: AKIMBO, lx: 0}, {l: FRIEND, bg: '#3d6fa6', p: {...CALM, back: true} as Pose, lx: 0}, {l: PARTNER, bg: '#31415f', p: {...CALM, back: true} as Pose, lx: 0}];
-    scene = <AbsoluteFill style={{opacity: fade(B[12])}}><Room win={-400} />
-      {P.map((q, i) => { const k = pop(f, at[i], fps, {damping: 13, stiffness: 170, mass: 0.7}), go = i === 2 ? ramp(t, 41.4, 42.15) : 0; return k > 0.01 && <div key={i} style={{position: 'absolute', left: 60 + i * 327, top: 200, width: 306, height: 430, borderRadius: 36, overflow: 'hidden', background: q.bg, border: '7px solid #ffffff', transform: `translateY(${(1 - k) * -60}px) scale(${0.7 + 0.3 * k})`, opacity: Math.min(1, k)}}>
-        <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920}}><Person {...base} x={146 + go * 110} y={i === 0 ? 660 : 470} scale={(i === 0 ? 0.98 : 0.68) - go * 0.16} look={q.l} pose={q.p} op={1 - go * 0.6} /></div></div>; })}
-      <Person {...base} x={540} y={G} scale={0.84} look={WOMAN} pose={{...HB, brow: 0.9, mouth: -0.3, headDrop: 4 + 4 * ramp(t, 39.4, 41.5)}} lookX={t < 40.3 ? -5 : t < 41.2 ? 0 : 5} holdFront={<g transform="translate(150 392)"><Box glow={0.3} /></g>} /></AbsoluteFill>;
-  } else if (t < B[14]) {
-    const a = pop(f, 43.7, fps), k = pop(f, 44.35, fps, {damping: 11, stiffness: 170, mass: 0.7});
-    scene = <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #2f5b96, #16294a 80%)'}}>
-      <StageBox x={540} y={620} k={2.1 * pop(f, 42.3, fps)} glow={0.6} lock={1} />
-      <div style={{position: 'absolute', top: 750, width: '100%', textAlign: 'center', fontFamily: FONT}}>
-        <div style={{fontSize: 58, fontWeight: 700, color: '#bcd6f5', opacity: Math.min(1, a)}}>esquema de</div>
-        <div style={{fontSize: 108, fontWeight: 900, color: YEL, transform: `scale(${0.6 + 0.4 * k})`, opacity: Math.min(1, k)}}>SUBYUGACIÓN</div>
-        <div style={{margin: '18px auto 0', height: 8, borderRadius: 8, background: SKY, width: 760 * ramp(t, 44.6, 45.2, out)}} /></div></AbsoluteFill>;
   } else if (t < B[15]) {
     // a kind, firm no - someone dislikes it, and she is fine
     const no = pop(f, 47.15, fps, {damping: 11, stiffness: 170, mass: 0.7}), ugh = ramp(t, 47.9, 48.25);
@@ -286,8 +303,8 @@ export const LaCaja: React.FC = () => {
       <Voice x={interpolate(rise, [0, 1], [800, 600])} y={interpolate(rise, [0, 1], [G - 300, 420])} k={0.2 + rise * 0.7 + Math.min(1.1, full) * 0.6} t={t} op={Math.min(1, op * 1.5)} /></AbsoluteFill>;
   }
   return <AbsoluteFill style={{background: '#1d3458', fontFamily: FONT}}>{scene}
-    <Wipe t={t} at={B[4]} /><Wipe t={t} at={B[14]} />
-    <Captions t={t} words={WORDS} end={52.4} top={1225} left={70} width={860} />
+    <Wipe t={T} at={B[4]} /><Wipe t={T} at={DEF[5]} />
+    <Captions t={T} words={WORDS} end={52.4 + SHIFT} top={1225} left={70} width={860} />
     <EndCard t={t} f={f} fps={fps} end={CAJA_END} /><Audio src={staticFile('ep05_caja.mp3')} /></AbsoluteFill>;
 };
 

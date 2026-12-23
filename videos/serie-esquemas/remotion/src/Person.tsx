@@ -96,7 +96,7 @@ const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
       </g>;
     case 'bob':
     default:
-      return <path d="M88 186 Q80 66 150 66 Q220 66 212 186 Q206 186 202 180 Q204 124 182 104 Q150 120 116 104 Q96 124 98 180 Q94 186 88 186 Z" fill={c} />;
+      return <path d="M88 186 Q80 66 150 66 Q220 66 212 186 Q206 186 202 180 Q204 122 184 98 Q150 107 116 98 Q96 122 98 180 Q94 186 88 186 Z" fill={c} />;
   }
 };
 
