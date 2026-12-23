@@ -23,6 +23,44 @@ export type Look = {skin: string; hair: string; shirt: string; pants: string; st
 const shade = (c: string, k = 0.18) => interpolateColors(k, [0, 1], [c, '#000000']);
 const WOUND = 'M160 262 L174 280 L164 293 L182 312 L171 328 L184 346';
 
+
+const lighten = (c: string, k = 0.25) => interpolateColors(k, [0, 1], [c, '#ffffff']);
+const curl = (cx: number, cy: number, r: number, c: string, key: string | number) => (
+  <g key={key}>
+    <circle cx={cx} cy={cy} r={r} fill={c} />
+    <path d={`M${cx - r * 0.55} ${cy - r * 0.1} A${r * 0.6} ${r * 0.6} 0 0 1 ${cx + r * 0.45} ${cy - r * 0.35}`} stroke={lighten(c, 0.22)} strokeWidth={Math.max(2, r * 0.16)} fill="none" strokeLinecap="round" opacity={0.7} />
+  </g>
+);
+export const CurlyHair: React.FC<{c: string; side?: boolean}> = ({c, side}) => {
+  const dark = interpolateColors(0.25, [0, 1], [c, '#000000']);
+  if (!side) {
+    const top: [number, number, number][] = [];
+    for (let i = 0; i < 11; i++) { const a = Math.PI * (1.08 + i * 0.084); top.push([150 + Math.cos(a) * 56, 124 + Math.sin(a) * 50, 17 + (i % 3) * 3]); }
+    const inner: [number, number, number][] = [[112, 84, 19], [134, 70, 21], [158, 68, 22], [182, 78, 20], [196, 96, 15], [146, 86, 18], [124, 96, 14], [172, 92, 16]];
+    const fringe: [number, number, number][] = [[122, 102, 12], [140, 106, 13], [158, 104, 12], [176, 100, 11]];
+    return (
+      <g>
+        {/* faded sides: short hair hugging the temples, lighter so it reads as a taper */}
+        <path d="M95 154 Q90 96 150 84 Q210 96 205 154 L199 154 Q198 118 150 106 Q102 118 101 154 Z" fill={c} opacity={0.55} />
+        <path d="M96 152 Q94 128 104 112 L110 116 Q101 132 102 152 Z M204 152 Q206 128 196 112 L190 116 Q199 132 198 152 Z" fill={c} opacity={0.35} />
+        {top.map(([x, y, r], i) => curl(x, y, r, dark, 't' + i))}
+        {inner.map(([x, y, r], i) => curl(x, y, r, c, 'i' + i))}
+        {fringe.map(([x, y, r], i) => curl(x, y, r, c, 'f' + i))}
+      </g>
+    );
+  }
+  const crown: [number, number, number][] = [[122, 96, 18], [138, 80, 21], [160, 74, 22], [182, 80, 20], [198, 94, 16], [112, 114, 14], [150, 90, 18], [172, 94, 17]];
+  const fringe: [number, number, number][] = [[200, 108, 12], [190, 106, 11], [208, 100, 10]];
+  return (
+    <g>
+      {/* short tapered back and side */}
+      <path d="M112 188 Q94 152 100 116 Q110 86 152 80 Q188 80 198 100 L180 106 Q158 102 142 114 Q126 126 124 152 Q122 174 128 188 Z" fill={c} opacity={0.55} />
+      {crown.map(([x, y, r], i) => curl(x, y, r, i < 5 ? dark : c, 'c' + i))}
+      {fringe.map(([x, y, r], i) => curl(x, y, r, c, 'f' + i))}
+    </g>
+  );
+};
+
 const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
   const c = look.hair;
   if (back) return <g><ellipse cx={150} cy={138} rx={57} ry={64} fill={c} />{look.style === 'curly' && [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={104 + i * 23} cy={88 + Math.abs(i - 2) * 9} r={19} fill={c} />)}</g>;
@@ -30,12 +68,9 @@ const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
     case 'short':
       return <path d="M95 146 Q88 68 150 70 Q212 68 205 146 Q200 108 176 100 Q160 112 140 100 Q118 112 104 104 Q97 120 95 146 Z" fill={c} />;
     case 'curly':
-      return <g>{[0, 1, 2, 3, 4, 5, 6].map((i) => {
-        const a = Math.PI * (1.02 + i * 0.16);
-        return <circle key={i} cx={150 + Math.cos(a) * 54} cy={128 + Math.sin(a) * 58} r={22} fill={c} />;
-      })}<ellipse cx={150} cy={92} rx={50} ry={26} fill={c} /></g>;
+      return <CurlyHair c={c} />;
     case 'neat':
-      return <path d="M95 138 Q94 70 150 70 Q206 70 205 138 Q203 104 188 94 L128 94 Q122 86 118 96 Q100 104 95 138 Z" fill={c} />;
+      return <path d="M94 142 Q91 67 150 67 Q209 67 206 142 Q203 106 187 97 Q150 89 114 98 Q99 108 94 142 Z" fill={c} />;
     case 'bob':
     default:
       return <path d="M88 186 Q80 66 150 66 Q220 66 212 186 Q206 186 202 180 Q204 124 182 104 Q150 120 116 104 Q96 124 98 180 Q94 186 88 186 Z" fill={c} />;
