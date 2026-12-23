@@ -184,10 +184,11 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
       })}
       {!front[0] && armL}{!front[1] && armR}
       {/* neck + torso */}
-      <rect x={135} y={186} width={30} height={46} rx={11} fill={skinD} />
+      <path d="M130 182 C132 204 131 212 118 226 L182 226 C169 212 168 204 170 182 Z" fill={look.skin} />
+      <path d="M131 198 Q150 212 169 198 L169 206 Q150 219 131 206 Z" fill={skinD} opacity={0.4} />
       <g transform={`translate(150 400) scale(1 ${1 + breath * 0.012}) translate(-150 -400)`}>
         <path d="M86 236 Q92 220 150 218 Q208 220 214 236 L206 404 Q150 414 94 404 Z" fill={look.shirt} stroke={look.shirt} strokeWidth={18} strokeLinejoin="round" />
-        {!p.back && <path d="M130 218 Q150 246 170 218 Z" fill={skinD} />}
+        {!p.back && <path d="M129 205 Q134 226 150 234 Q166 226 171 205 Z" fill={look.skin} />}
         <path d="M100 396 Q150 404 200 396" stroke={shade(look.shirt, 0.15)} strokeWidth={5} fill="none" />
       </g>
 
