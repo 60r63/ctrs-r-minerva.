@@ -14,7 +14,7 @@ const WORDS = buildCaptions(['Cuando Ana era niña', 'y decía «no quiero»,', 
 const NAVY = '#124e86', SKY = '#2b8fd8', YEL = '#f9cf62', RED = '#e2483d', CREAM = '#fff6e0';
 const G = 1170;
 const CORAL = '#e8735f';
-const GIRL: Look = {skin: '#eab890', hair: '#4a2418', shirt: CORAL, pants: '#eab890', skirt: CORAL, style: 'pigtails', shoes: '#f1f1f1'};
+const GIRL: Look = {skin: '#eab890', hair: '#4a2418', shirt: CORAL, pants: '#eab890', skirt: CORAL, style: 'pigtails', kid: true, shoes: '#f1f1f1'};
 const WOMAN: Look = {skin: '#e4ae86', hair: '#4a2418', shirt: CORAL, pants: '#2c4468', style: 'long'};
 const PARENT: Look = {skin: '#c99a78', hair: '#2b2b33', shirt: '#33415c', pants: '#222c40', style: 'neat'};
 const FRIEND: Look = {skin: '#d6a47c', hair: '#2a211d', shirt: '#3f9c8f', pants: '#2b3a52', style: 'short'};
@@ -113,7 +113,7 @@ const Wipe: React.FC<{t: number; at: number}> = ({t, at}) => {
   const a = ramp(t, at - 0.28, at, io), b = ramp(t, at, at + 0.28, io);
   return a <= 0 || b >= 1 ? null : <AbsoluteFill style={{background: YEL, clipPath: `inset(0 ${(1 - a) * 100}% 0 ${b * 100}%)`}} />;
 };
-const Drop: React.FC<{x: number; y: number; op: number}> = ({x, y, op}) => <div style={{position: 'absolute', left: x, top: y, fontSize: 56, opacity: op}}>💧</div>;
+const Drop: React.FC<{x: number; y: number; op: number}> = ({x, y, op}) => <div style={{position: 'absolute', left: x, top: y, fontSize: 38, opacity: op}}>💧</div>;
 
 // something she does not say: a yellow note that can fly into the box
 const Note: React.FC<{x: number; y: number; k: number; text: string; rot?: number; op?: number; size?: number}> = ({x, y, k, text, rot = 0, op = 1, size = 44}) => k <= 0.01 ? null : (
@@ -129,7 +129,8 @@ const PARTNER: Look = {skin: '#dba67e', hair: '#3b2a20', shirt: '#e0a83c', pants
 const WORRY: Pose = {...NEUTRAL, brow: 0.9, mouth: -0.3};
 const TIREDP: Pose = {...NEUTRAL, sh: [4, 4], el: [-6, -6], brow: 0.9, mouth: -0.4, headDrop: 12, headTilt: 5, eyes: 0.5};
 const SMILE: Pose = {...NEUTRAL, brow: 0.8, mouth: 0.5};       // smiles, but the brows give her away
-const ASK: Pose = {...HAPPY, sh: [7, 60], el: [-6, -40]};
+const ASK: Pose = {...HAPPY, sh: [7, 34], el: [-6, 42], open: [false, true]};
+const STOP: Pose = {...NEUTRAL, sh: [7, 58], el: [-6, 120], open: [false, true]};          // raised palm: "no"
 
 export const LaCaja: React.FC = () => {
   loadFont();
@@ -150,20 +151,20 @@ export const LaCaja: React.FC = () => {
     // little Ana says what she wants
     const no = pop(f, 2.1, fps, {damping: 10, stiffness: 170, mass: 0.7});
     scene = <AbsoluteFill><Room win={-90} />
-      <Person {...base} x={400 + Math.min(1, no) * 0} y={G} scale={0.86} headScale={1.3} look={GIRL} lookX={4} pose={mix(HAPPY, {...CALM, mouth: 0.3, brow: 0.1, sh: [7, 100], el: [-6, -30]}, Math.min(1, no))} />
+      <Person {...base} x={400 + Math.min(1, no) * 0} y={G} scale={0.86} headScale={1.55} look={GIRL} lookX={4 + ramp(t, 2.2, 2.4) * Math.sin((t - 2.2) * 13) * 4} pose={mix(HAPPY, {...STOP, mouth: -0.45, brow: -0.35, headTilt: Math.sin((t - 2.1) * 13) * 5}, Math.min(1, no))} />
       <Say x={690} y={690} k={no} text="No quiero" side={1} bg={YEL} size={64} />
       <Hook f={f} fps={fps} plain={['¿Te', 'cuesta']} hot={['decir que no?']} hide={ramp(t, 2.75, 3.1)} top={190} /></AbsoluteFill>;
   } else if (t < B[2]) {
     const mad = ramp(t, 3.7, 4.05, out), cower = ramp(t, 3.95, 4.4), shake = mad * (1 - ramp(t, 4.6, 5.2)) * Math.sin(t * 34) * 6;
     scene = <AbsoluteFill><AbsoluteFill style={{transform: `translateX(${shake}px)`}}><Room red={mad * 0.9} win={90} />
       <Person {...base} x={800} y={G + 160 + (1 - mad) * 40} scale={1.75 + mad * 0.18} look={PARENT} pose={mix({...NEUTRAL, brow: 0, mouth: -0.1}, AKIMBO, mad)} lookX={-6} />
-      <Person {...base} x={270} y={G} scale={0.82 - cower * 0.05} headScale={1.3} look={GIRL} lookX={5} pose={mix({...CALM, sh: [7, 100], el: [-6, -30]}, SHRINK, cower)} />
+      <Person {...base} x={270} y={G} scale={0.82 - cower * 0.05} headScale={1.55} look={GIRL} lookX={5} pose={mix({...STOP, mouth: -0.45, brow: -0.2}, SHRINK, cower)} />
       <Note x={330} y={650 + cower * 130} k={0.9 * (1 - cower * 0.75)} op={1 - cower * 0.9} text="No quiero" rot={cower * -14} />
       <Burst x={410} y={430} k={pop(f, 3.85, fps, {damping: 9, stiffness: 200, mass: 0.6})} text="¡!" t={t} /></AbsoluteFill><Vignette k={0.25 + mad * 0.35} /></AbsoluteFill>;
   } else if (t < B[3]) {
     const z = ramp(t, B[2], B[3], (x) => x), hush = pop(f, 6.8, fps);
     scene = <AbsoluteFill style={{opacity: fade(B[2])}}><Room win={-250} />
-      <Person {...base} x={540} y={G + 250} scale={1.35 + z * 0.06} headScale={1.2} look={GIRL} pose={mix({...WORRY, headDrop: 6}, {...WORRY, mouth: 0, headDrop: 10, eyes: 0.6}, Math.min(1, hush))} lookX={-3} />
+      <Person {...base} x={540} y={G + 250} scale={1.35 + z * 0.06} headScale={1.5} look={GIRL} pose={mix({...WORRY, headDrop: 6}, {...WORRY, mouth: 0, headDrop: 10, eyes: 0.6}, Math.min(1, hush))} lookX={-3} />
       <div style={{position: 'absolute', left: 540, top: 410, transform: `translate(-50%,-50%) scale(${hush})`, background: '#fff', color: NAVY, fontFamily: FONT, fontWeight: 800, fontSize: 58, padding: '30px 50px', borderRadius: 80, whiteSpace: 'nowrap'}}>Mejor me callo…
         <div style={{position: 'absolute', bottom: -30, left: '56%', width: 34, height: 34, borderRadius: 20, background: '#fff'}} /><div style={{position: 'absolute', bottom: -62, left: '54%', width: 20, height: 20, borderRadius: 20, background: '#fff'}} /></div>
       <Vignette k={0.35} /></AbsoluteFill>;
@@ -174,7 +175,7 @@ export const LaCaja: React.FC = () => {
     const inside = L.reduce((a, [, at]) => a + ramp(t, at + 0.85, at + 0.95), 0);
     scene = <AbsoluteFill style={{opacity: fade(B[3])}}><Room win={120} /><Stool x={sx} />
       <StageBox x={sx} y={sy} k={1.5} open={ramp(t, 8.15, 8.45) * (1 - close)} glow={0.3 + inside * 0.12 * (1 - close)} fill={0} lock={ramp(t, 11.5, 11.65)} />
-      <Person {...base} x={310} y={G} scale={0.86} headScale={1.3} look={GIRL} lookX={5} pose={mix({...WORRY, sh: [7, 74], el: [-6, -14]}, {...WORRY, sh: [7, 26], headDrop: 6}, close)} />
+      <Person {...base} x={310} y={G} scale={0.86} headScale={1.55} look={GIRL} lookX={5} pose={mix({...WORRY, sh: [7, 46], el: [-6, 34], open: [false, true]}, {...WORRY, sh: [7, 26], headDrop: 6}, close)} />
       {L.map(([w, at], i) => { const g = ramp(t, at + 0.25, at + 0.9, io); return g < 1 && <Note key={i} x={interpolate(g, [0, 1], [430, sx])} y={interpolate(g, [0, 1], [560, sy - 130]) - Math.sin(g * Math.PI) * 120} k={pop(f, at, fps) * (1 - g * 0.7)} rot={g * 20} text={w} />; })}</AbsoluteFill>;
   } else if (t < B[5]) {
     const g = ramp(t, 12.35, 12.95, out), zoom = ramp(t, 13.2, 13.9, io), walk = 1 - ramp(t, 13.0, 13.25), s = Math.sin(t * Math.PI * 3.4) * walk;
@@ -183,7 +184,7 @@ export const LaCaja: React.FC = () => {
     const sc = 0.86 + 0.24 * g, bob = -Math.abs(s) * 8, pose = {...HB, leg: [s * 11, -s * 11] as [number, number]};
     scene = <AbsoluteFill style={{opacity: fade(B[4])}}><AbsoluteFill style={{transform: `scale(${1 + zoom * 0.75})`, transformOrigin: `540px ${G - 330}px`}}>
       <Room day={g * 0.5} pan={(t - B[4]) * 230 * (0.4 + 0.6 * walk)} />
-      {g < 1 && <Person {...base} x={540} y={G + bob} scale={sc} headScale={1.3 - 0.3 * g} look={GIRL} pose={pose} op={1 - g} holdFront={held} />}
+      {g < 1 && <Person {...base} x={540} y={G + bob} scale={sc} headScale={1.55 - 0.55 * g} look={GIRL} pose={pose} op={1 - g} holdFront={held} />}
       <Person {...base} x={540} y={G + bob} scale={sc} headScale={1.3 - 0.3 * g} look={WOMAN} pose={{...pose, headDrop: zoom * 5}} op={g} holdFront={held} />
       {drop > 0 && drop < 1 && <Note x={660 - drop * 110} y={570 + drop * 300} k={0.62 * Math.min(1, drop * 5) * (1 - drop * 0.45)} rot={drop * 30} text="…" size={60} />}</AbsoluteFill><Vignette k={0.2} /></AbsoluteFill>;
   } else if (t < B[6]) {
@@ -200,7 +201,7 @@ export const LaCaja: React.FC = () => {
     // wants tacos
     const say = ramp(t, 21.2, 21.45);
     scene = <AbsoluteFill style={{opacity: fade(B[6])}}><Room day={0.5} win={425} />{corner(3, 22.1, 1)}
-      <Person {...base} x={210} y={G} scale={1.02} look={PARTNER} pose={{...HAPPY, sh: [7, 7 + 40 * (1 - say)], el: [-6, -30]}} lookX={5} />
+      <Person {...base} x={210} y={G} scale={1.02} look={PARTNER} pose={{...HAPPY, sh: [7, 7 + 26 * (1 - say)], el: [-6, -6 + 50 * (1 - say)], open: [false, say < 0.6]}} lookX={5} />
       <Person {...base} x={560} y={G} scale={1.04} look={WOMAN} pose={mix({...HAPPY, mouth: 0.7}, SMILE, say)} lookX={-4} />
       <Say x={255} y={500} k={pop(f, 19.5, fps) * (1 - ramp(t, 20.95, 21.15))} text="¿Qué cenamos?" side={1} />
       <Say x={620} y={490} k={pop(f, 21.25, fps)} text="Lo que tú quieras" side={-1} size={48} />
@@ -209,7 +210,7 @@ export const LaCaja: React.FC = () => {
     // the partner decides everything
     const mute = ramp(t, 24.5, 24.8);
     scene = <AbsoluteFill style={{opacity: fade(B[7])}}><Room day={0.5} win={160} />{corner(4, 25.45, 1)}
-      <Person {...base} x={230} y={G} scale={1.06} look={PARTNER} pose={{...HAPPY, sh: [7, 62 + Math.sin(t * 6) * 10], el: [-6, -50], mouth: 0.5 + 0.4 * Math.sin(t * 13)}} lookX={5} />
+      <Person {...base} x={230} y={G} scale={1.06} look={PARTNER} pose={{...HAPPY, sh: [7, 32], el: [-6, 46 + Math.sin(t * 6) * 14], open: [false, true], mouth: 0.5 + 0.4 * Math.sin(t * 13)}} lookX={5} />
       <Person {...base} x={590} y={G} scale={1.0 - mute * 0.03} look={WOMAN} pose={mix({...CALM, mouth: 0.5, brow: 0.3}, {...WORRY, headDrop: 10, headTilt: 5, mouth: -0.2}, mute)} lookX={-5} />
       {(['Vamos al cine', 'Yo elijo la casa', 'Y nos vamos el lunes'] as const).map((w, i) => <Say key={i} x={[270, 320, 380][i]} y={[560, 450, 340][i]} k={pop(f, [22.75, 23.35, 23.95][i], fps)} text={w} size={40} side={1} />)}
       <Swallow t={t} f={f} fps={fps} at={24.3} go={24.85} x={760} y={590} text="Yo quería…" size={42} /></AbsoluteFill>;
@@ -220,7 +221,7 @@ export const LaCaja: React.FC = () => {
       <Person {...base} x={480} y={G + 30} scale={1.2} look={WOMAN} pose={mix({...WORRY, sh: [30, 4], el: [-100, -6], mouth: -0.7, headDrop: 8, headTilt: -5}, {...SMILE, mouth: 0.6}, hide)} />
       <Say x={520} y={440} k={pop(f, 27.75, fps)} text="No pasa nada" side={-1} size={52} />
       {g < 1 && <div style={{position: 'absolute', left: interpolate(g, [0, 1], [610, BX]), top: interpolate(g, [0, 1], [800, BY - 130]) - Math.sin(g * Math.PI) * 180, transform: `translate(-50%,-50%) scale(${hurt * (1 - g * 0.5)}) rotate(${g * 40}deg)`, fontSize: 120}}>💔</div>}
-      {t > 26.6 && t < 27.6 && <Drop x={468} y={625 + ramp(t, 26.6, 27.5) * 90} op={1 - ramp(t, 27.3, 27.6)} />}</AbsoluteFill>;
+      {t > 26.6 && t < 27.6 && <Drop x={410} y={655 + ramp(t, 26.6, 27.5) * 45} op={1 - ramp(t, 27.3, 27.6)} />}</AbsoluteFill>;
   } else if (t < B[10]) {
     // nothing else fits... it bursts
     const build = ramp(t, 29.6, 32.1), blow = pop(f, 32.15, fps, {damping: 9, stiffness: 200, mass: 0.6}), boom = ramp(t, 32.15, 32.75, out), done = t > 32.15;
@@ -228,7 +229,7 @@ export const LaCaja: React.FC = () => {
     const tr = ramp(t, 30.35, 30.85, io), bounce = ramp(t, 30.85, 31.4, out);
     const all = [['¡No quiero!', -300, -500], ['¡Estoy cansada!', 230, -590], ['¡Quiero tacos!', -290, -270], ['¡Me duele!', 330, -370], ['¡Yo opino!', 340, -160], ['¡No me gusta!', -40, -730]] as const;
     scene = <AbsoluteFill style={{opacity: fade(B[9])}}><AbsoluteFill style={{transform: `translateX(${sh}px) scale(${1 + build * 0.07})`, transformOrigin: '540px 900px'}}><Room day={0.4 * (1 - build)} red={build * 0.85} win={425} />
-      <Person {...base} x={540} y={G + 60} scale={1.3} look={WOMAN} pose={mix(mix({...HB, brow: 0.8, mouth: -0.3}, {...HB, brow: -0.6, mouth: -0.6}, build), {...HB, sh: [70, 70], el: [-30, -30], brow: -1, mouth: -1.2, headDrop: -4}, Math.min(1, blow))}
+      <Person {...base} x={540} y={G + 60} scale={1.3} look={WOMAN} pose={mix(mix({...HB, brow: 0.8, mouth: -0.3}, {...HB, brow: -0.6, mouth: -0.6}, build), {...HB, sh: [62, 62], el: [62, 62], open: [true, true], brow: -1, mouth: -1.2, headDrop: -4}, Math.min(1, blow))}
         holdFront={<g transform="translate(150 392)"><Box k={1.15} fill={done ? 0 : 1} open={Math.min(1.05, blow)} glow={done ? 1 : 0.3 + build * 0.6} tint={RED} rot={sh * 0.5} lock={0} /></g>} />
       {!done && tr > 0 && <Note x={interpolate(tr, [0, 1], [800, 610]) + bounce * 250} y={interpolate(tr, [0, 1], [420, 830]) - Math.sin(bounce * Math.PI) * 160 + bounce * 260} k={0.9} rot={tr * 12 + bounce * 60} op={1 - ramp(t, 31.25, 31.45)} text="…" size={56} />}
       {done && all.map(([w, dx, dy], i) => <Note key={i} x={540 + dx * boom * 0.82} y={960 + dy * boom} k={0.3 + boom * 0.75} rot={(i % 2 ? 1 : -1) * (6 + 3 * Math.sin(t * 8 + i))} text={w} size={42} />)}</AbsoluteFill>
@@ -268,7 +269,7 @@ export const LaCaja: React.FC = () => {
     scene = <AbsoluteFill><Room day={0.5} win={425} />
       <StageBox x={BX} y={BY} k={BK} open={1} glow={0.35} lock={0} />
       <Person {...base} x={210} y={G} scale={0.98} look={COLLEAGUE} pose={mix(ASK, {...NEUTRAL, sh: [30, 30], el: [-95, -95], brow: -0.5, mouth: -0.5}, ugh)} lookX={5} />
-      <Person {...base} x={560} y={G} scale={1.08} look={WOMAN} pose={mix(CALM, {...HAPPY, mouth: 0.5, sh: [7, 26], el: [-6, -100], headTilt: -3}, Math.min(1, no))} lookX={-4 + ugh * 4} />
+      <Person {...base} x={560} y={G} scale={1.08} look={WOMAN} pose={mix(CALM, {...HAPPY, mouth: 0.5, sh: STOP.sh, el: STOP.el, open: STOP.open, headTilt: -3}, Math.min(1, no))} lookX={-4 + ugh * 4} />
       <Say x={250} y={500} k={pop(f, 45.7, fps) * (1 - ramp(t, 47.75, 47.95))} text="¿Me ayudas?" side={1} />
       <Say x={640} y={450} k={Math.min(1.1, no)} text="Hoy no puedo" side={-1} bg={YEL} size={56} />
       {ugh > 0 && <Say x={210} y={530} k={pop(f, 48.05, fps)} text="Mmm…" side={1} />}</AbsoluteFill>;
@@ -280,7 +281,7 @@ export const LaCaja: React.FC = () => {
       {full > 0.01 && new Array(18).fill(0).map((_, i) => { const a = i / 18 * Math.PI * 2 + 0.2, r = 180 + (i % 3) * 90 + (t - 51) * 50, e = Math.min(1, full);
         return <div key={i} style={{position: 'absolute', left: 600 + Math.cos(a) * r * e * 1.15 - 9, top: 440 + Math.sin(a) * r * e * 0.8 - 9, width: 12 + (i % 3) * 6, height: 12 + (i % 3) * 6, borderRadius: 20, background: i % 2 ? '#fff' : YEL, opacity: 0.9 * (1 - ramp(t, 52.2, 53.1))}} />; })}
       <StageBox x={800} y={G - 178} k={1.35} open={Math.min(1.05, op)} glow={0.4 + 0.5 * Math.min(1, op)} lock={0} />
-      <Person {...base} x={235} y={G} scale={0.76} headScale={1.3} look={GIRL} pose={mix({...CALM, mouth: 0.1, brow: 0.5}, {...HAPPY, sh: [140, 7], el: [-18, -6]}, ramp(t, 50.4, 51.2))} lookX={6} />
+      <Person {...base} x={235} y={G} scale={0.76} headScale={1.55} look={GIRL} pose={mix({...CALM, mouth: 0.1, brow: 0.5}, {...HAPPY, sh: [78, 7], el: [78, -6], open: [true, false]}, ramp(t, 50.4, 51.2))} lookX={6} />
       <Person {...base} x={500} y={G} scale={1.06} look={WOMAN} pose={mix({...CALM, sh: [54, 7], el: [-4, -6], headTilt: 4}, {...HAPPY, sh: [54, 7], el: [-4, -6], headTilt: -4}, ramp(t, 50.2, 50.8))} lookX={6} />
       <Voice x={interpolate(rise, [0, 1], [800, 600])} y={interpolate(rise, [0, 1], [G - 300, 420])} k={0.2 + rise * 0.7 + Math.min(1.1, full) * 0.6} t={t} op={Math.min(1, op * 1.5)} /></AbsoluteFill>;
   }
