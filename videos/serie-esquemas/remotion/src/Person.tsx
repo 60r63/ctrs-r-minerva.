@@ -31,36 +31,46 @@ const curl = (cx: number, cy: number, r: number, c: string, key: string | number
     <path d={`M${cx - r * 0.55} ${cy - r * 0.1} A${r * 0.6} ${r * 0.6} 0 0 1 ${cx + r * 0.45} ${cy - r * 0.35}`} stroke={lighten(c, 0.22)} strokeWidth={Math.max(2, r * 0.16)} fill="none" strokeLinecap="round" opacity={0.7} />
   </g>
 );
+// loose curls (not afro): one wavy-edged mass, curl strokes inside, ringlets falling on the forehead, shorter sides
+const wavy = (pts: [number, number][], amp: number, cx: number, cy: number) => {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    const nx = mx - cx, ny = my - cy, nl = Math.hypot(nx, ny) || 1;
+    d += ` Q${mx + (nx / nl) * amp} ${my + (ny / nl) * amp} ${x1} ${y1}`;
+  }
+  return d;
+};
+const arcPts = (cx: number, cy: number, rx: number, ry: number, a0: number, a1: number, n: number): [number, number][] =>
+  new Array(n + 1).fill(0).map((_, i) => { const a = (a0 + (a1 - a0) * (i / n)) * Math.PI / 180; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+const curlStroke = (x: number, y: number, r: number, c: string, k: string | number, flip = 1) => (
+  <path key={k} d={`M${x - r * flip} ${y} q${r * flip} ${-r * 1.1} ${r * 1.6 * flip} ${-r * 0.1} q${r * 0.3 * flip} ${r * 0.9} ${-r * 0.6 * flip} ${r * 0.9}`}
+    stroke={c} strokeWidth={2.6} fill="none" strokeLinecap="round" opacity={0.5} />
+);
 export const CurlyHair: React.FC<{c: string; side?: boolean}> = ({c, side}) => {
-  const dark = interpolateColors(0.25, [0, 1], [c, '#000000']);
+  const hi = lighten(c, 0.28), dark = interpolateColors(0.3, [0, 1], [c, '#000000']);
   if (!side) {
-    const top: [number, number, number][] = [];
-    for (let i = 0; i < 11; i++) { const a = Math.PI * (1.08 + i * 0.084); top.push([150 + Math.cos(a) * 56, 124 + Math.sin(a) * 50, 17 + (i % 3) * 3]); }
-    const inner: [number, number, number][] = [[112, 84, 19], [134, 70, 21], [158, 68, 22], [182, 78, 20], [196, 96, 15], [146, 86, 18], [124, 96, 14], [172, 92, 16]];
-    const fringe: [number, number, number][] = [[122, 102, 12], [140, 106, 13], [158, 104, 12], [176, 100, 11]];
+    const top = arcPts(150, 116, 64, 54, 168, 372, 14);
+    const fringe: [number, number][] = [[204, 132], [197, 112], [187, 112], [178, 100], [168, 108], [156, 98], [144, 108], [132, 98], [120, 108], [110, 104], [100, 126], [96, 150]];
+    const d = wavy(top, 7, 150, 116) + ' ' + fringe.map(([x, y], i) => (i === 0 ? `L${x} ${y}` : `Q${(x + fringe[i - 1][0]) / 2} ${Math.max(y, fringe[i - 1][1]) + 7} ${x} ${y}`)).join(' ') + ' Z';
     return (
       <g>
-        {/* faded sides: short hair hugging the temples, lighter so it reads as a taper */}
-        <path d="M95 154 Q90 96 150 84 Q210 96 205 154 L199 154 Q198 118 150 106 Q102 118 101 154 Z" fill={c} opacity={0.55} />
-        <path d="M96 152 Q94 128 104 112 L110 116 Q101 132 102 152 Z M204 152 Q206 128 196 112 L190 116 Q199 132 198 152 Z" fill={c} opacity={0.35} />
-        {top.map(([x, y, r], i) => curl(x, y, r, dark, 't' + i))}
-        {inner.map(([x, y, r], i) => curl(x, y, r, c, 'i' + i))}
-        {fringe.map(([x, y, r], i) => curl(x, y, r, c, 'f' + i))}
+        <path d="M94 156 Q92 132 100 120 L106 124 Q99 138 100 156 Z M206 156 Q208 132 200 120 L194 124 Q201 138 200 156 Z" fill={c} opacity={0.8} />
+        <path d={d} fill={c} />
       </g>
     );
   }
-  const crown: [number, number, number][] = [[122, 96, 18], [138, 80, 21], [160, 74, 22], [182, 80, 20], [198, 94, 16], [112, 114, 14], [150, 90, 18], [172, 94, 17]];
-  const fringe: [number, number, number][] = [[200, 108, 12], [190, 106, 11], [208, 100, 10]];
+  // profile, facing right
+  const top = arcPts(150, 120, 60, 54, 150, 345, 13);
+  const front: [number, number][] = [[208, 106], [202, 118], [194, 108], [186, 116], [176, 104], [164, 110], [150, 102], [138, 116], [128, 128], [124, 150], [118, 176], [110, 186]];
+  const d = wavy(top, 7, 150, 120) + ' ' + front.map(([x, y], i) => (i === 0 ? `L${x} ${y}` : `Q${(x + front[i - 1][0]) / 2 + 3} ${(y + front[i - 1][1]) / 2 + 5} ${x} ${y}`)).join(' ') + ' L98 176 Q94 160 98 146 Z';
   return (
     <g>
-      {/* short tapered back and side */}
-      <path d="M112 188 Q94 152 100 116 Q110 86 152 80 Q188 80 198 100 L180 106 Q158 102 142 114 Q126 126 124 152 Q122 174 128 188 Z" fill={c} opacity={0.55} />
-      {crown.map(([x, y, r], i) => curl(x, y, r, i < 5 ? dark : c, 'c' + i))}
-      {fringe.map(([x, y, r], i) => curl(x, y, r, c, 'f' + i))}
+      <path d={d} fill={c} />
     </g>
   );
 };
-
 const Hair: React.FC<{look: Look; back?: boolean}> = ({look, back}) => {
   const c = look.hair;
   if (back) return <g><ellipse cx={150} cy={138} rx={57} ry={64} fill={c} />{look.style === 'curly' && [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={104 + i * 23} cy={88 + Math.abs(i - 2) * 9} r={19} fill={c} />)}</g>;
