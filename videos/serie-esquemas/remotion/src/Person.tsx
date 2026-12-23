@@ -207,8 +207,9 @@ export const Person: React.FC<Props> = ({x, y, scale, op, gray = 0, pose, look, 
               return <path key={s} d={`M${150 + s * 35} ${b.outer + 1} Q${150 + s * 24} ${(b.outer + b.inner) / 2 - 3} ${150 + s * 12} ${b.inner}`}
                 stroke={shade(look.hair, 0.1)} strokeWidth={6} fill="none" strokeLinecap="round" />;
             })}
-            <path d="M151 146 Q145 159 148 164 Q152 167 157 164" stroke={skinD} strokeWidth={3.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <ellipse cx={150} cy={163} rx={7} ry={3} fill={skinD} opacity={0.25} />
+            <path d="M147 144 Q144 154 145 159" stroke={skinD} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.55} />
+            <path d="M141 162 Q144 166 150 166 Q156 166 159 162" stroke={skinD} strokeWidth={3} fill="none" strokeLinecap="round" />
+            <circle cx={152} cy={158} r={3} fill="#ffffff" opacity={0.18} />
             {(() => {
               const m = p.mouth, y = 180;
               return <g>

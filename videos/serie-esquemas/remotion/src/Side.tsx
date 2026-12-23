@@ -74,7 +74,8 @@ export const RunnerSide: React.FC<{x: number; y: number; scale: number; look: Lo
           {/* head */}
           <g transform={`translate(152 200) rotate(${Math.sin(ph - 0.6) * 2.5 * amp} 152 200) scale(${headScale}) translate(-152 -200)`}>
             <ellipse cx={152} cy={140} rx={52} ry={62} fill={look.skin} />
-            <path d="M200 146 Q214 156 202 166" fill={look.skin} stroke={shade(look.skin, 0.18)} strokeWidth={3} />
+            <path d="M200 134 Q205 147 212 157 Q215 163 209 165 Q204 166 200 163 Z" fill={look.skin} />
+            <path d="M204 162 Q207 159 210 162" stroke={shade(look.skin, 0.25)} strokeWidth={2.2} fill="none" strokeLinecap="round" />
             <ellipse cx={186} cy={138} rx={5.5} ry={7} fill="#2a2320" />
             <circle cx={188} cy={135} r={1.8} fill="#fff" />
             <path d={`M174 ${120 - m * 3} L196 ${118 + m * 2}`} stroke={shade(hair, 0.1)} strokeWidth={5.5} strokeLinecap="round" />
