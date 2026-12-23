@@ -148,7 +148,7 @@ export const LaCaja: React.FC = () => {
   let scene: React.ReactNode;
 
   if (T >= DEF[0] && !late) {
-    const wheel = (k: number) => <g transform={`scale(${k})`}><circle r={46} fill="none" stroke="#2b3a52" strokeWidth={15} /><path d="M-40 0 H40 M0 0 V40" stroke="#2b3a52" strokeWidth={13} /><circle r={14} fill={YEL} /></g>;
+    const wheel = (k: number) => <g transform={`scale(${k})`}><circle r={46} fill="none" stroke="#2b3a52" strokeWidth={15} /><path d="M-42 0 H42 M0 -42 V42" stroke="#2b3a52" strokeWidth={11} /><circle r={14} fill={YEL} /></g>;
     const boxes = (n: number) => <g>{PILE.slice(0, 4).map(([c, w, r], i) => { const k = Math.max(0, Math.min(1, n - i)); return <g key={i} opacity={k} transform={`translate(${150 + r} ${392 - i * 31 - (1 - k) * 120}) rotate(${r * 0.5})`}><rect x={-w / 2} y={-29} width={w} height={28} rx={5} fill={c} stroke="#23395d" strokeWidth={2.5} /><path d={`M${-w / 2 + 12} -15 H${w / 2 - 30}`} stroke="#23395d" strokeWidth={3} opacity={0.35} /></g>; })}</g>;
     if (T < DEF[1]) {
       const z = ramp(T, DEF[0], DEF[1], (x) => x);

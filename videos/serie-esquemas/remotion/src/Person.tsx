@@ -170,14 +170,20 @@ export const Hand: React.FC<{skin: string; r?: number}> = ({skin, r = 1}) => {
   );
 };
 
-// open palm, fingers spread, pointing down its local +y axis; thumb on the -x side
-export const OpenHand: React.FC<{skin: string; k?: number}> = ({skin, k = 1.12}) => {
-  const d = shade(skin, 0.2), F = [[-10, 12, -15, 35], [-3, 15, -5, 41], [5, 15, 6, 40], [11, 11, 16, 33]];
+// open palm, fingers long and apart, pointing down its local +y axis; thumb on the -x side
+export const OpenHand: React.FC<{skin: string; k?: number}> = ({skin, k = 1}) => {
+  const d = shade(skin, 0.22);
+  // base x, base y, angle (deg, + leans to -x), length, width
+  const F = [[-9.5, 19, 15, 23, 7.2], [-3.2, 21.5, 4, 27, 7.4], [3.4, 21, -7, 25, 7.2], [9.6, 17.5, -20, 19, 6.4]];
+  const tip = (x: number, y: number, a: number, l: number) => `M${x} ${y - 5} L${x - Math.sin(a * Math.PI / 180) * l} ${y + Math.cos(a * Math.PI / 180) * l}`;
+  const thumb = 'M-8 4 Q-17 8 -20 14 Q-23 20 -25 25';
   return <g transform={`scale(${k})`}>
-    <path d="M-9 4 Q-21 6 -26 17" stroke={d} strokeWidth={11} fill="none" strokeLinecap="round" /><path d="M-9 4 Q-21 6 -26 17" stroke={skin} strokeWidth={9.5} fill="none" strokeLinecap="round" />
-    {F.map(([a, b, c, e], i) => <g key={i}><path d={`M${a} ${b} L${c} ${e}`} stroke={d} strokeWidth={10} strokeLinecap="round" /><path d={`M${a} ${b} L${c} ${e}`} stroke={skin} strokeWidth={8.6} strokeLinecap="round" /></g>)}
-    <path d="M-15 -4 Q-18 14 -12 19 Q0 24 13 18 Q17 10 13 -4 Q0 -11 -15 -4 Z" fill={skin} />
-    <path d="M-10 1 Q-2 6 -4 16 M2 8 Q8 8 12 5" stroke={d} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.6} />
+    <path d={thumb} stroke={d} strokeWidth={9} fill="none" strokeLinecap="round" />
+    {F.map(([x, y, a, l, w], i) => <path key={i} d={tip(x, y, a, l)} stroke={d} strokeWidth={w + 1.4} strokeLinecap="round" />)}
+    {F.map(([x, y, a, l, w], i) => <path key={i} d={tip(x, y, a, l)} stroke={skin} strokeWidth={w} strokeLinecap="round" />)}
+    <path d={thumb} stroke={skin} strokeWidth={7.6} fill="none" strokeLinecap="round" />
+    <path d="M-10.5 -6 Q-14 6 -13.5 19 Q-8 25 0 25 Q9 24.5 13 17 Q13 5 10.5 -6 Q0 -11 -10.5 -6 Z" fill={skin} />
+    <path d="M-10 6 Q-3 9 -4 20 M12 13 Q5 16 -1 13" stroke={d} strokeWidth={1.5} fill="none" strokeLinecap="round" opacity={0.55} />
   </g>;
 };
 
@@ -200,7 +206,7 @@ const Arm: React.FC<{x: number; flip: boolean; sh: number; el: number; look: Loo
       <path d={`M0 -2 L${A[0]} ${A[1]} Q0 ${L + 3} ${B[0]} ${B[1]} L${W[0]} ${W[1]}`} stroke={look.skin} strokeWidth={25} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <path d={`M0 -2 L0 ${sl}`} stroke={look.shirt} strokeWidth={35} strokeLinecap="round" />
       <path d={`M-15 ${sl + 4} Q0 ${sl + 9} 15 ${sl + 4}`} stroke={shade(look.shirt, 0.12)} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.6} />
-      <g transform={`translate(${W[0]} ${W[1]}) rotate(${el})`}>{open ? <OpenHand skin={look.skin} k={el > 100 ? 1.4 : 1.12} /> : <Hand skin={look.skin} />}</g>
+      <g transform={`translate(${W[0]} ${W[1]}) rotate(${el})`}>{open ? <OpenHand skin={look.skin} k={el > 100 ? 1.12 : 1.02} /> : <Hand skin={look.skin} />}</g>
     </g>
   );
 };
