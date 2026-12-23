@@ -31,6 +31,10 @@ con `kajisho5/ffmpeg-skill` (`audio.py`, `loudness.py`, `export.py --preset reel
 
 ## La caja (subyugación)
 - Video: `la_caja_v5.mp4` · Portada: `la_caja_portada.png`
-- `la_casa_fria_v1.mp4`: "La casa fría" (privación emocional). Portada: `la_casa_fria_portada.png`
 - Voz: `voces/05-caja_camila.mp3` · Música y efectos: `audio/synth_caja.py`
 - Composiciones de Remotion: `LaCaja` y `CajaPortada` (`remotion/src/serie/LaCaja.tsx`)
+
+## La casa fría (privación emocional)
+- Video: `la_casa_fria_v1.mp4` · Portada: `la_casa_fria_portada.png`
+- Voz: `voces/06-casa_camila.mp3` · Música y efectos: `audio/synth_casa.py`
+- Composiciones de Remotion: `CasaFria` y `CasaPortada` (`remotion/src/serie/CasaFria.tsx`)
