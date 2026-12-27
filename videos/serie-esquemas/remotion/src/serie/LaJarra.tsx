@@ -1,15 +1,18 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Person, Pose, NEUTRAL, mix, Look} from '../Person';
 import {ramp, pop, io, FONT, Captions, Hook, EndCard, buildCaptions, loadFont, Vignette} from './common';
 import {Say, mixc} from './LaCaja';
 import {rnd, Thought, Tears, Steam} from './CasaFria';
-import TIMES from './ep08_words.json';
+import TIMES from './ep08b_words.json';
+import MAP from './ep08_map.json';
 
-export const JARRA_END = 72.7;
-export const JARRA_DUR = JARRA_END + 4.0;
+// scenes are written on the first take's clock; MAP carries [scene time, time in the current take]
+const JARRA_END = 72.7;
+const toScene = (x: number) => interpolate(x, MAP.map((m) => m[1]), MAP.map((m) => m[0]));
+export const JARRA_DUR = interpolate(JARRA_END, MAP.map((m) => m[0]), MAP.map((m) => m[1])) + 4.0;
 const WORDS = buildCaptions(['Lucía siente', 'el dolor de todos,', 'menos el suyo.', 'De niña,', 'veía a su mamá', 'siempre cansada y triste,', 'y sentía esa tristeza', 'como si fuera de ella.', 'Nadie se lo pidió,', 'pero empezó a cuidarla.', 'Le servía agua,', 'la hacía reír,', 'y sus propios problemas', 'se los callaba.', 'Así aprendió', 'a llenar el vaso de los demás,', 'y a dejar el suyo vacío.',
-  'Hoy hace lo mismo con todos.', 'Su amiga la llama llorando,', 'y Lucía deja su comida,', 'su descanso', 'y sus planes.', 'Si un día descansa,', 'siente culpa:', '«qué egoísta soy».', 'Y cuando ella', 'es la que está mal, dice:', '«no te preocupes,', 'estoy bien».', 'Pero por dentro piensa:', '«¿y a mí quién me cuida?».', 'Y le da coraje.', 'De tanto dar,', 'un día se quedó sin fuerzas.',
+  'Hoy hace lo mismo con todos.', 'Su amiga la llama llorando,', 'y Lucía deja su comida,', 'su descanso', 'y sus planes.', 'Un día su hermano', 'le pide ayuda,', 'pero ella está muy cansada', 'y le dice que no puede.', 'Y siente culpa:', '«qué egoísta soy».', 'Y cuando ella', 'es la que está mal, dice:', '«no te preocupes,', 'estoy bien».', 'Pero por dentro piensa:', '«¿y a mí quién me cuida?».', 'Y le da coraje.', 'De tanto dar,', 'un día se quedó sin fuerzas.',
   '¿Te pasa como a Lucía?', 'En psicología se llama', 'esquema de autosacrificio:', 'te enfocas tanto', 'en cuidar a los demás', 'que dejas de lado', 'lo que tú necesitas,', 'porque te duele verlos sufrir', 'o porque sientes culpa', 'si piensas en ti.', 'Tu empatía', 'no es el problema.', 'Te falta incluirte en ella.', 'Puedes aprender a cuidar', 'sin olvidarte de ti,', 'y a dejar que', 'también te cuiden.', 'Tu vaso también importa.'], TIMES as number[][]);
 
 const NAVY = '#124e86', SKY = '#2b8fd8', YEL = '#f9cf62', G = 1170, INKG = '#1f4a45', WATER = '#4db4ea';
@@ -78,7 +81,7 @@ const Heart: React.FC<{x: number; y: number; k: number; s?: number}> = ({x, y, k
 
 export const LaJarra: React.FC = () => {
   loadFont();
-  const f = useCurrentFrame(); const {fps} = useVideoConfig(); const t = f / fps;
+  const rf = useCurrentFrame(); const {fps} = useVideoConfig(); const rt = rf / fps, t = toScene(rt), f = t * fps;
   const blink = (() => { const m = (t + 0.7) % 3.3; return m < 0.13 ? Math.sin((m / 0.13) * Math.PI) : 0; })();
   const base = {blink, breath: Math.sin(t * 2.2), op: 1}, kid = {...base, headScale: 1.5, look: NINA}, lu = {...base, look: LUCIA};
   const lin = (x: number) => x, fade = (a: number) => ramp(t, a, a + 0.22), P = (a: number, c?: any) => pop(f, a, fps, c);
@@ -146,10 +149,14 @@ export const LaJarra: React.FC = () => {
       <Cloud x={780 - up * 480} y={640 + up * 210 - Math.sin(up * Math.PI) * 60} s={0.95} op={ramp(t, 26.6, 26.9)} t={t} />
       {C.map((q, i) => { const k = P(26.95 + i * 0.12), off = ramp(t, q.a, q.a + 0.35); return <div key={i} style={{position: 'absolute', left: 560 + i * 152, top: 850, width: 138, height: 180, borderRadius: 26, background: '#fffaf0', transform: `translateY(${off * 34}px) rotate(${off * [-7, 5, 8][i]}deg) scale(${k * (1 - off * 0.1)})`, opacity: Math.min(1, k) * (1 - off * 0.45), filter: `grayscale(${off})`, textAlign: 'center', fontFamily: FONT, boxShadow: '0 8px 20px rgba(10,30,40,0.25)'}}><div style={{fontSize: 74, fontFamily: 'Noto Color Emoji', marginTop: 14, lineHeight: 1.2}}>{q.e}</div><div style={{fontSize: 25, fontWeight: 800, color: INKG, marginTop: 8}}>{q.n}</div>{off > 0 && <svg width={138} height={180} style={{position: 'absolute', left: 0, top: 0}}><path d="M22 150 L116 30" stroke="#d9503f" strokeWidth={10} strokeLinecap="round" strokeDasharray={160} strokeDashoffset={160 * (1 - off)} /></svg>}</div>; })}</AbsoluteFill>;
   } else if (t < 34.15) {
-    // she sits down for a minute and guilt sits on her
+    // she is worn out, tells her brother she can't, and guilt sits on her
     const g = ramp(t, 31.6, 32.4, io);
     scene = <AbsoluteFill style={{opacity: fade(30.25)}}><Patio t={t} night={0.05 + g * 0.5} arch={false} pots={false} /><S><Pot x={150} y={G + 6} s={1.15} kind={0} t={t} n={0.05 + g * 0.5} /><Pot x={920} y={G + 6} s={1.05} kind={1} t={t} n={0.05 + g * 0.5} /><path d="M360 700 Q360 640 430 640 H650 Q720 640 720 700 V1080 H360 Z" fill={mixc(g, '#3f8f86', '#2c5a62')} /><rect x={320} y={900} width={76} height={210} rx={34} fill={mixc(g, '#357d75', '#264e56')} /><rect x={684} y={900} width={76} height={210} rx={34} fill={mixc(g, '#357d75', '#264e56')} /><rect x={372} y={985} width={336} height={110} rx={26} fill={mixc(g, '#4da79c', '#33666e')} /><path d="M362 1108 v56 M718 1108 v56" stroke="#5f3b2a" strokeWidth={20} strokeLinecap="round" /></S>
-      <Person {...lu} x={540} y={G + 44} scale={1.12} sit={1} pose={mix({...CUPD, brow: 0.1, mouth: 0.7, eyes: 0.05, headTilt: -5}, {...CUPD, brow: 1, mouth: -0.5, headDrop: 9, headTilt: 3}, g)} lookX={0} holdFront={<ChestGlass id="s" fill={0.35} />} />
+      <Person {...lu} x={540} y={G + 44} scale={1.12} sit={1} pose={mix({...PHONE, brow: 0.7, mouth: -0.2, eyes: 0.6, headDrop: 8, headTilt: 5}, {...PHONE, brow: 1, mouth: -0.55, headDrop: 11, headTilt: -3, eyes: 0.85}, g)} lookX={0} holdFront={PhoneInHands} />
+      {(() => { const R = (a: number) => pop(rf, a, fps), off = ramp(t, 31.5, 31.9), B = (bg: string, extra: React.CSSProperties): React.CSSProperties => ({position: 'absolute', background: bg, color: NAVY, fontWeight: 800, fontSize: 46, lineHeight: 1.2, padding: '22px 34px', borderRadius: 38, boxShadow: '0 10px 24px rgba(5,15,35,0.25)', ...extra}); return off < 1 && <div style={{position: 'absolute', inset: 0, fontFamily: FONT, opacity: 1 - off, transform: `translateY(${-off * 50}px)`}}>
+        <div style={{position: 'absolute', left: 90, top: 215, width: 180, height: 180, borderRadius: 180, overflow: 'hidden', border: '9px solid #fff', boxSizing: 'border-box', background: 'linear-gradient(#cfe3d6, #7fae97)', transform: `scale(${R(30.5)})`}}><div style={{position: 'absolute', left: -459, top: -224, width: 1080, height: 1920}}><Person {...base} x={540} y={776} scale={1.0} look={BETO} pose={{...CALM, brow: 0.6, mouth: 0.1}} lookX={3} /></div></div>
+        <div style={B('#fff', {left: 296, top: 250, borderBottomLeftRadius: 8, transform: `scale(${R(31.1)})`, transformOrigin: '0% 100%'})}>¿Me ayudas hoy?</div>
+        <div style={B(YEL, {right: 90, top: 420, borderBottomRightRadius: 8, transform: `scale(${R(33.75)})`, transformOrigin: '100% 100%'})}>Hoy no puedo, estoy cansada</div></div>; })()}
       <Cloud x={540} y={250 + g * 235} s={1 + g * 1.9} op={g} t={t} dark={1} rain={0} />{g > 0 && <div style={{position: 'absolute', left: 0, top: 440 + (g - 1) * 235 + Math.sin(t * 2.4 + 540) * 5, width: 1080, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 66, color: '#fff', opacity: ramp(t, 31.95, 32.25)}}>CULPA</div>}
       <Thought x={540} y={270} k={P(32.75)} size={54}>Qué egoísta soy</Thought></AbsoluteFill>;
   } else if (t < 38.7) {
@@ -228,8 +235,8 @@ export const LaJarra: React.FC = () => {
       <Cloud x={830} y={390} s={1.1} op={0.95} t={t} rain={0} warm={1} /><Heart x={470} y={440} k={P(69.95, bouncy)} s={78} /></AbsoluteFill></AbsoluteFill>;
   }
   return <AbsoluteFill style={{background: '#2d5f62', fontFamily: FONT}}>{scene}
-    <Captions t={t} words={WORDS} end={71.9} top={1225} left={70} width={860} />
-    <EndCard t={t} f={f} fps={fps} end={JARRA_END} /><Audio src={staticFile('ep08_jarra.mp3')} /></AbsoluteFill>;
+    <Captions t={rt} words={WORDS} end={75.8} top={1225} left={70} width={860} />
+    <EndCard t={t} f={f} fps={fps} end={JARRA_END} /><Audio src={staticFile('ep08b_jarra.mp3')} /></AbsoluteFill>;
 };
 
 export const JarraPortada: React.FC = () => { loadFont(); const p = {...CUPD, brow: 0.85, mouth: -0.25, headDrop: 5, headTilt: 4}; return (

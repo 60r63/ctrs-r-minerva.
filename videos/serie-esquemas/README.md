@@ -45,6 +45,6 @@ con `kajisho5/ffmpeg-skill` (`audio.py`, `loudness.py`, `export.py --preset reel
 - Composiciones de Remotion: `LaVentana` y `VentanaPortada` (`remotion/src/serie/LaVentana.tsx`)
 
 ## La jarra (autosacrificio)
-- Video: `la_jarra_v1.mp4` · Portada: `la_jarra_portada.png`
-- Voz: `voces/08-jarra_camila.mp3` · Música y efectos: `audio/synth_jarra.py`
+- Video: `la_jarra_v2.mp4` · Portada: `la_jarra_portada.png`
+- Voz: `voces/08b-jarra_camila.mp3` · Música y efectos: `audio/synth_jarra.py`
 - Composiciones de Remotion: `LaJarra` y `JarraPortada` (`remotion/src/serie/LaJarra.tsx`)
