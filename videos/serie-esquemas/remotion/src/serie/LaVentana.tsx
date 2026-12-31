@@ -216,11 +216,13 @@ export const LaVentana: React.FC = () => {
     <EndCard t={t} f={f} fps={fps} end={VENTANA_END} /><Audio src={staticFile('ep07_ventana.mp3')} /></AbsoluteFill>;
 };
 
+// cover: phone held in one hand (origin = palm)
+const PhoneCover = <g transform="translate(-17 -16) rotate(-8)"><rect x={-27} y={-48} width={54} height={94} rx={10} fill="#1d2536" /><rect x={-21} y={-40} width={42} height={78} rx={4} fill="#ffe3a3" /><rect x={-15} y={-30} width={24} height={11} rx={5} fill="#fff" /><rect x={-8} y={-13} width={24} height={11} rx={5} fill="#8a5fb0" /></g>;
 export const VentanaPortada: React.FC = () => { loadFont(); return (
   <AbsoluteFill style={{background: 'linear-gradient(180deg, #ffffff 0%, #e4f0fb 55%, #c9e0f5 100%)', fontFamily: FONT}}>
     <div style={{position: 'absolute', top: 70, width: '100%', display: 'flex', justifyContent: 'center'}}><Img src={staticFile('logo_hd.png')} style={{width: 200}} /></div>
     <div style={{position: 'absolute', top: 330, width: '100%', textAlign: 'center', lineHeight: 1.05}}><div style={{fontSize: 94, fontWeight: 900, color: NAVY}}>¿Te angustia</div><div style={{fontSize: 84, fontWeight: 900, color: SKY, fontStyle: 'italic', marginTop: 10}}>que tarden en<br />contestarte?</div></div>
     <svg width={1080} height={1920} style={{position: 'absolute'}}><ellipse cx={540} cy={1530} rx={420} ry={56} fill="#bcd4ea" /></svg>
-    <Person x={540} y={1530} scale={1.36} look={VALE} op={1} pose={{...PAPER, brow: 0.85, mouth: -0.3, headDrop: 5, headTilt: 4}} lookX={2} holdFront={PhoneInHands} />
+    <Person x={540} y={1530} scale={1.36} look={VALE} op={1} pose={{...PAPER, sh: [7, 30], el: [-6, -112], brow: 0.85, mouth: -0.3, headDrop: 6, headTilt: 5}} lookX={3} holdR={PhoneCover} />
     <div style={{position: 'absolute', bottom: 170, width: '100%', display: 'flex', justifyContent: 'center'}}><div style={{padding: '18px 44px', borderRadius: 50, background: NAVY, color: '#fff', fontSize: 46, fontWeight: 800}}>Abandono</div></div>
   </AbsoluteFill>); };

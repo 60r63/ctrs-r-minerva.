@@ -204,6 +204,6 @@ export const GrietaPortada: React.FC = () => { loadFont(); return (
     <div style={{position: 'absolute', top: 70, width: '100%', display: 'flex', justifyContent: 'center'}}><Img src={staticFile('logo_hd.png')} style={{width: 200}} /></div>
     <div style={{position: 'absolute', top: 340, width: '100%', textAlign: 'center', lineHeight: 1.05}}><div style={{fontSize: 92, fontWeight: 900, color: NAVY}}>¿Sientes que hay</div><div style={{fontSize: 100, fontWeight: 900, color: SKY, fontStyle: 'italic', marginTop: 10}}>algo malo en ti?</div></div>
     <S><ellipse cx={540} cy={1530} rx={420} ry={56} fill="#bcd4ea" /></S>
-    <Person x={540} y={1530} scale={1.42} look={MATEO} op={1} pose={{...HOLDP, sh: [30, 30], el: [-30, -30], brow: 0.95, mouth: -0.35, headDrop: 5, headTilt: 3}} lookX={0} holdFront={<Jacket id="p" close={0} k={1} />} />
+    <Person x={540} y={1530} scale={1.42} look={MATEO} op={1} pose={{...HOLDP, sh: [43, 43], el: [-113, -113], brow: 0.95, mouth: -0.35, headDrop: 5, headTilt: 3}} lookX={0} holdFront={<Jacket id="p" close={0} k={1} />} />
     <div style={{position: 'absolute', bottom: 170, width: '100%', display: 'flex', justifyContent: 'center'}}><div style={{padding: '18px 44px', borderRadius: 50, background: NAVY, color: '#fff', fontSize: 46, fontWeight: 800}}>Defectuosidad / vergüenza</div></div>
   </AbsoluteFill>); };
