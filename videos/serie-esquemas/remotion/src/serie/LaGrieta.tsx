@@ -4,13 +4,13 @@ import {Person, Pose, NEUTRAL, mix, Look} from '../Person';
 import {ramp, pop, io, FONT, Captions, Hook, EndCard, buildCaptions, loadFont, Vignette} from './common';
 import {Say, mixc} from './LaCaja';
 import {rnd, Thought, Tears} from './CasaFria';
-import TIMES from './ep09b_words.json';
+import TIMES from './ep09c_words.json';
 import MAP from './ep09_map.json';
 
 // scene clock <- current voice take
 const toScene = (x: number) => interpolate(x, MAP.map((m) => m[1]), MAP.map((m) => m[0]));
 
-export const GRIETA_END = 78.9;
+export const GRIETA_END = 79.9;
 export const GRIETA_DUR = GRIETA_END + 4.0;
 const WORDS = buildCaptions(["Mateo tiene miedo", "de mostrarse tal como es.", "No porque tenga", "algo que ocultar,", "sino porque ha aprendido", "a avergonzarse de quién es.", "De niño,", "no siempre fueron gritos.", "A veces fue", "una mirada de decepción", "cuando se equivocaba,", "un «¿por qué no puedes", "ser como tu hermano?»", "o una burla por su peso", "o su color de piel.", "Poco a poco,", "Mateo dejó de pensar", "«hice algo mal»", "y empezó a creer", "«hay algo malo en mí».", "Y aprendió a esconder", "lo que le daba vergüenza:", "su cuerpo,", "su color de piel,", "su forma de ser.", "Hoy, cuando alguien", "le dice algo bonito, piensa:", "«Si me conociera de verdad,", "no diría eso».", "Se siente inferior", "a los demás y,", "cuando alguien", "se acerca mucho,", "se aleja,", "por miedo a que descubra", "cómo es.", "¿Alguna vez te has sentido", "como Mateo?", "En psicología,", "esto se conoce como", "esquema de defectuosidad", "y vergüenza:", "un patrón que te hace sentir", "que hay algo malo en ti,", "que vales menos", "que los demás", "y que, si te conocen", "de verdad,", "dejarán de quererte.", "Puedes aprender a mirarte", "con compasión,", "reconocer tus cualidades,", "aceptar tus limitaciones", "sin sentirte inferior", "y mostrarte", "tal como eres.", "No tienes por qué", "seguir mirándote", "con los ojos de quienes", "te hicieron sentir vergüenza", "de quién eres."], TIMES as number[][]);
 
@@ -158,12 +158,17 @@ export const LaGrieta: React.FC = () => {
       <Person {...ma} x={270} y={G + 20} scale={1.16} pose={cln > 0.02 && cln < 0.98 ? {...NEUTRAL, back: true, sh: [7, 74 + Math.sin(w) * 9], el: [-6, 34 + Math.sin(w) * 16]} : {...NEUTRAL, back: true, headDrop: dk * 7}} />
       {cln > 0 && cln < 1 && <S><path d={`M${625 + cln * 270} ${600 + Math.sin(w) * 150} l26 -8 M${640 + cln * 270} ${660 + Math.sin(w) * 150} l22 6`} stroke="#fff" strokeWidth={9} strokeLinecap="round" /></S>}</AbsoluteFill>;
   } else if (rt < 62.75) {
-    // what he imagines: he shows himself and they leave
-    const op = ramp(rt, 60.2, 61.0, io), go = ramp(rt, 61.45, 62.6, io), st = Math.sin(rt * 14) * 9 * Math.sin(go * Math.PI);
-    scene = <AbsoluteFill style={{opacity: ramp(rt, 59.55, 59.77)}}><Room t={rt} kind="plain" dim={0.45 + go * 0.25} />
-      {[{x: 200, l: SARA, d: -1}, {x: 880, l: LEO, d: 1}].map((q, i) => <Person key={i} {...base} x={q.x + q.d * go * 190} y={G - 10} scale={1.08} look={q.l} gray={go * 0.7} op={1 - go * 0.75} pose={{...mix({...CALM, mouth: 0.35}, {...NEUTRAL, brow: 0.2, mouth: -0.3}, ramp(rt, 61.0, 61.5)), leg: [st, -st]}} lookX={go > 0.05 ? q.d * 7 : -q.d * 5} />)}
-      <Person {...ma} x={540} y={G + 40} scale={1.2} pose={mix({...HOLDP, sh: [30, 30], el: [-96, -96], brow: 0.9, mouth: -0.15}, {...CALM, sh: [22, 22], el: [16, 16], open: [true, true], brow: 1, mouth: -0.3 - go * 0.3, headDrop: 3 + go * 7}, op)} lookX={0} holdFront={<Jacket id="q" close={0.95 - op * 0.85} k={1} />} />
-      <Tears x={540} y={650} dx={26} t={rt} k={ramp(rt, 62.0, 62.4)} sz={0.9} /></AbsoluteFill>;
+    // only in his head: a thought bubble where he shows himself and they leave
+    const op = ramp(rt, 60.3, 61.0, io), go = ramp(rt, 61.45, 62.6, io), st = Math.sin(rt * 14) * 9 * Math.sin(go * Math.PI), bub = PR(59.6), F = 560;
+    scene = <AbsoluteFill style={{opacity: ramp(rt, 59.55, 59.77)}}><Room t={rt} kind="plain" dim={0.5} />
+      <Person {...ma} x={540} y={G + 30} scale={0.98} pose={{...HOLDP, sh: [30, 30], el: [-96, -96], brow: 1, mouth: -0.35 - go * 0.2, headDrop: 3 + go * 4, headTilt: -4, eyes: 0.9}} lookX={0} holdFront={<Jacket id="r" close={0.95} k={1} />} />
+      <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 700, transform: `scale(${bub})`, transformOrigin: '540px 640px'}}>
+        <S><g fill="#fff"><circle cx={590} cy={640} r={13} /><circle cx={625} cy={606} r={21} />{[[250, 200, 130], [420, 160, 130], [620, 155, 135], [810, 195, 135], [905, 340, 125], [820, 475, 120], [630, 500, 110], [440, 500, 110], [250, 475, 120], [165, 340, 125]].map((c, i) => <circle key={i} cx={c[0]} cy={c[1] + 25} r={c[2]} />)}<rect x={180} y={150} width={710} height={420} rx={150} /></g></S>
+        <div style={{position: 'absolute', left: 95, top: 95, width: 890, height: 485, borderRadius: 200, overflow: 'hidden', background: `linear-gradient(${mixc(go, '#d3def0', '#8b93ad')}, ${mixc(go, '#f0f4fb', '#b9bfd1')})`}}><div style={{position: 'absolute', left: -95, top: -95, width: 1080, height: 1920}}>
+          <S><rect x={0} y={F - 22} width={1080} height={100} fill={mixc(go, '#b9c5dc', '#7c84a0')} /></S>
+          {[{x: 300, l: SARA, d: -1}, {x: 780, l: LEO, d: 1}].map((q, i) => <Person key={i} {...base} x={q.x + q.d * go * 150} y={F - 8} scale={0.62} look={q.l} gray={go * 0.6} op={1 - go * 0.8} pose={{...mix({...CALM, mouth: 0.35}, {...NEUTRAL, brow: 0.2, mouth: -0.3}, ramp(rt, 61.0, 61.4)), leg: [st, -st]}} lookX={go > 0.05 ? q.d * 7 : -q.d * 5} />)}
+          <Person {...ma} x={540} y={F + 6} scale={0.68} pose={mix({...HOLDP, sh: [30, 30], el: [-96, -96], brow: 0.9, mouth: -0.15}, {...CALM, sh: [22, 22], el: [16, 16], open: [true, true], brow: 1, mouth: -0.3 - go * 0.3, headDrop: 3 + go * 7}, op)} lookX={0} holdFront={<Jacket id="q" close={0.95 - op * 0.85} k={1} />} />
+        </div></div></div></AbsoluteFill>;
   } else if (t < 69.25) {
     const ok = ramp(t, 67.3, 68.0);
     scene = <AbsoluteFill style={{opacity: fade(66.4)}}><Room t={t} kind="plain" glow={0.6} dim={0.1 * (1 - ok)} /><Person {...ma} x={540} y={G + 60} scale={1.24} glow={ok * 0.4} pose={mix({...CALM, brow: 0.5}, {...HAPPY, ...{sh: [7, 24], el: [-6, -112]}, mouth: 0.7, headTilt: 4}, ok)} lookX={Math.sin(t * 2) * 6} holdFront={<Jacket id="i" close={0.25} k={1} gold={1} />} />
@@ -176,10 +181,10 @@ export const LaGrieta: React.FC = () => {
     scene = <AbsoluteFill style={{opacity: fade(69.25)}}><Room t={t} kind="cafe" glow={0.3} /><Person {...base} x={175} y={G} scale={1.08} look={SARA} pose={d(2.4)} lookX={4} /><Person {...base} x={880} y={G} scale={1.1} look={LEO} pose={d(0.4)} lookX={-4} /><Person {...ma} x={560} y={G} scale={1.12} pose={{...d(2.4), sh: [38, 20 + b(3) * 7], el: [122 + b(1) * 10, -62], open: [true, false]}} lookX={0} holdFront={<Jacket id="j" close={0.15} k={1} gold={1} />} />
       <Say x={540} y={485} k={P(69.95)} text="¡Bailo fatal! 😂" side={1} size={56} bg={YEL} />{[0, 1, 2].map((i) => { const k = (t * 0.55 + i * 0.33) % 1; return <div key={i} style={{position: 'absolute', left: [110, 820, 930][i], top: 470 - k * 150, fontSize: 56, opacity: Math.sin(k * Math.PI), fontFamily: 'Noto Color Emoji'}}>🎵</div>; })}</AbsoluteFill>;
   } else if (t < 74.4) {
-    const op = ramp(rt, 70.15, 70.8, io);
-    scene = <AbsoluteFill style={{opacity: fade(72.15)}}><Room t={rt} kind="cafe" glow={0.3 + op * 0.5} /><Person {...base} x={835} y={G} scale={1.12} look={SARA} pose={mix(CALM, {...HAPPY, mouth: 0.8, headTilt: -5}, ramp(rt, 70.6, 71.0))} lookX={-5} /><Person {...ma} x={300} y={G} scale={1.16} glow={op * 0.5} pose={mix({...HOLDP, sh: [30, 30], el: [-96, -96], brow: 0.8, mouth: -0.1}, {...CALM, sh: [34, 34], el: [30, 30], open: [true, true], mouth: 0.75, brow: 0.2}, op)} lookX={5} holdFront={<Jacket id="l" close={0.95 - op * 0.95} k={1} gold={1} />} />
+    const op = ramp(rt, 71.15, 71.8, io);
+    scene = <AbsoluteFill style={{opacity: fade(72.15)}}><Room t={rt} kind="cafe" glow={0.3 + op * 0.5} /><Person {...base} x={835} y={G} scale={1.12} look={SARA} pose={mix(CALM, {...HAPPY, mouth: 0.8, headTilt: -5}, ramp(rt, 71.6, 72.0))} lookX={-5} /><Person {...ma} x={300} y={G} scale={1.16} glow={op * 0.5} pose={mix({...HOLDP, sh: [30, 30], el: [-96, -96], brow: 0.8, mouth: -0.1}, {...CALM, sh: [34, 34], el: [30, 30], open: [true, true], mouth: 0.75, brow: 0.2}, op)} lookX={5} holdFront={<Jacket id="l" close={0.95 - op * 0.95} k={1} gold={1} />} />
       <S><path d="M455 1062 H675 V1190 H455 Z" fill="#5b3b2c" /></S>
-      {[{x: 200, r: -4}, {x: 545, r: 2}, {x: 885, r: 4}].map((q, i) => { const k = ramp(rt, 70.35 + i * 0.13, 71.0 + i * 0.13, (x) => 1 - Math.pow(1 - x, 3)); return k > 0 && <Card key={i} i={i} gold={1} x={565 + (q.x - 565) * ramp(k, 0.84, 1, io)} y={1120 - k * (1120 - (i === 1 ? 385 : 425)) + Math.sin(rt * 3 + i) * 5} k={0.35 + k * 0.6} r={q.r} />; })}
+      {[{x: 200, r: -4}, {x: 545, r: 2}, {x: 885, r: 4}].map((q, i) => { const k = ramp(rt, 71.35 + i * 0.13, 72.0 + i * 0.13, (x) => 1 - Math.pow(1 - x, 3)); return k > 0 && <Card key={i} i={i} gold={1} x={565 + (q.x - 565) * ramp(k, 0.84, 1, io)} y={1120 - k * (1120 - (i === 1 ? 385 : 425)) + Math.sin(rt * 3 + i) * 5} k={0.35 + k * 0.6} r={q.r} />; })}
       <S><path d="M445 1078 H685 L678 1205 H452 Z" fill="#c58f5c" /><path d="M445 1078 H685 L684 1100 H446 Z" fill="#a87344" /><path d="M445 1078 L405 1040 M685 1078 L725 1040" stroke="#d9a26c" strokeWidth={16} strokeLinecap="round" /></S></AbsoluteFill>;
   } else {
     // he takes off the glasses he was given
@@ -190,8 +195,8 @@ export const LaGrieta: React.FC = () => {
       {lit > 0 && [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const k = ramp(t, 80.9 + i * 0.12, 83.4 + i * 0.1, lin); return k > 0 && k < 1 && <S key={i} op={Math.sin(k * Math.PI)}><path transform={`translate(${130 + rnd(i) * 820} ${760 - k * 330 - rnd(i, 2) * 160}) scale(${0.7 + rnd(i, 3) * 0.7}) rotate(${t * 40})`} d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill={GOLD2} /></S>; })}</AbsoluteFill>;
   }
   return <AbsoluteFill style={{background: '#34466e', fontFamily: FONT}}>{scene}
-    <Captions t={rt} words={WORDS} end={78.3} top={1225} left={70} width={860} />
-    <EndCard t={rt} f={rf} fps={fps} end={GRIETA_END} /><Audio src={staticFile('ep09b_grieta.mp3')} /></AbsoluteFill>;
+    <Captions t={rt} words={WORDS} end={79.3} top={1225} left={70} width={860} />
+    <EndCard t={rt} f={rf} fps={fps} end={GRIETA_END} /><Audio src={staticFile('ep09c_grieta.mp3')} /></AbsoluteFill>;
 };
 
 export const GrietaPortada: React.FC = () => { loadFont(); return (

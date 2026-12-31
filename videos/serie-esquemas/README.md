@@ -50,6 +50,6 @@ con `kajisho5/ffmpeg-skill` (`audio.py`, `loudness.py`, `export.py --preset reel
 - Composiciones de Remotion: `LaJarra` y `JarraPortada` (`remotion/src/serie/LaJarra.tsx`)
 
 ## La grieta (defectuosidad / vergüenza)
-- Video: `la_grieta_v5.mp4` · Portada: `la_grieta_portada.png`
-- Voz: `voces/09b-grieta_camila.mp3` · Música y efectos: `audio/synth_grieta.py`
+- Video: `la_grieta_v6.mp4` · Portada: `la_grieta_portada.png`
+- Voz: `voces/09b-grieta_camila.mp3` (en el video lleva 1 s de pausa extra: `remotion/public/ep09c_grieta.mp3`) · Música y efectos: `audio/synth_grieta.py`
 - Composiciones de Remotion: `LaGrieta` y `GrietaPortada` (`remotion/src/serie/LaGrieta.tsx`)
